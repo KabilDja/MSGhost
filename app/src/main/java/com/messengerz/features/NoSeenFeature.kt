@@ -2,6 +2,7 @@ package com.messengerz.features
 
 import android.util.Log
 import com.messengerz.core.GhostChats
+import com.messengerz.core.MessengerVersion
 import com.messengerz.core.Preferences
 import de.robv.android.xposed.XC_MethodHook
 import de.robv.android.xposed.XposedBridge
@@ -13,10 +14,10 @@ object NoSeenFeature {
 
     // MailboxSDKJNI.dispatchVOOOOO command id for "mark thread read / send seen".
     // Meta shuffles this per Messenger version. v82=81, v562=83 (dispatchVOOOO), v582=88 (dispatchVOOOOO, gained an arg), v587=88.
-    private const val BLOCK_ID = 88
 
     fun init(lpparam: XC_LoadPackage.LoadPackageParam) {
         try {
+            val blockId = MessengerVersion.resolve(lpparam)?.seen ?: return
             val sdkClass = XposedHelpers.findClassIfExists("com.facebook.sdk.mca.MailboxSDKJNI", lpparam.classLoader)
 
             if (sdkClass == null) {
@@ -31,11 +32,11 @@ object NoSeenFeature {
                     override fun beforeHookedMethod(param: MethodHookParam) {
                         val cmdId = param.args.getOrNull(0) as? Int ?: return
 
-                        if (cmdId == BLOCK_ID) {
+                        if (cmdId == blockId) {
                             val token = GhostChats.tokenOf(param.args)
                             token?.let { GhostChats.remember(it) }
                             if (Preferences.isNoSeenEnabled && GhostChats.appliesToToken(token)) {
-                                Log.d(TAG, ">>> BLOCKED SEEN INDICATOR (ID: $BLOCK_ID) <<< args=" + param.args.drop(1).joinToString { DispatchProbe.describe(it) })
+                                Log.d(TAG, ">>> BLOCKED SEEN INDICATOR (ID: $blockId) <<< args=" + param.args.drop(1).joinToString { DispatchProbe.describe(it) })
                                 param.result = null
                             }
                         }
