@@ -1,0 +1,11 @@
+name: Feature request
+description: Suggest an idea for MSGhost
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+      description: What should MSGhost do, and why is it useful to you?
+    validations:
+      required: true

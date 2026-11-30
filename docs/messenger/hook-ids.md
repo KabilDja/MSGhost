@@ -4,7 +4,7 @@ Tracking the MSYS command ids each feature depends on, per Messenger version. Go
 enough versions to see whether the ids follow a predictable pattern (so a future update can
 be anticipated instead of reverse-engineered each time).
 
-**How to capture a value:** see `maintenance.md` §4 — open the in-app **Debug Console**,
+**How to capture a value:** see `maintenance.md` §3 — open the in-app **Debug Console**,
 perform the action, read the `id=` for the matching method. Append a row here every time you
 verify a value on a new version.
 
@@ -74,10 +74,10 @@ useful (e.g. read-elsewhere, delivery receipts):
 ## Adding a row
 
 When a new Messenger version ships:
-1. Build + install (see `maintenance.md` §4.1).
+1. Build + install (see `maintenance.md` §3.1).
 2. Debug Console → Clear → do the action → read the `id`.
 3. Add a row to the matching table above with version, versionCode, id, date.
-4. Update the constant in the feature file and the table in `maintenance.md` §3.
+4. Update the constant in the feature file and `EXACT` in `IdLearner.kt` if confirmed.
 
 ## Automatic id learning (v0.1.5+)
 

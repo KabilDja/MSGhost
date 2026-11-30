@@ -1,0 +1,30 @@
+name: Bug report
+description: Something broke in MSGhost
+labels: [bug]
+body:
+  - type: input
+    id: messenger-version
+    attributes:
+      label: Messenger version
+      description: Settings > About in Messenger, e.g. 588.1.0.66.98
+    validations:
+      required: true
+  - type: input
+    id: module-version
+    attributes:
+      label: MSGhost version
+      description: Shown at the top of MSGhost settings, e.g. v0.1.6
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you did, what you expected, what actually happened
+    validations:
+      required: true
+  - type: textarea
+    id: logcat
+    attributes:
+      label: Logs
+      description: For crashes or broken features, attach the LSPosed log zip (LSPosed > Logs > menu > Save/Share). If you can, note the time the problem happened.
