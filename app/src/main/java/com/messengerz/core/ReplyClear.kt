@@ -92,35 +92,41 @@ object ReplyClear {
     /** Forget the learned send call (used by Re-learn). */
     fun forget() { IdLearner.cfgPut("send_key", ""); }
 
-    private val MAILBOX_JNI = Regex("""com\.facebook\.[\w.]+\.mca\.Mailbox\w+JNI""")
-
-    /** Hooks every Mailbox*JNI dispatch method on a background thread (the class scan is slow). */
-    @Suppress("DEPRECATION")
-    fun installAsync(lpparam: XC_LoadPackage.LoadPackageParam) {
-        Thread({
-            try {
-                val names = dalvik.system.DexFile(lpparam.appInfo.sourceDir).entries().asSequence().filter { MAILBOX_JNI.matches(it) }.toList()
-                var hooked = 0
-                for (cn in names) {
-                    val cls = XposedHelpers.findClassIfExists(cn, lpparam.classLoader) ?: continue
-                    for (m in cls.declaredMethods) {
-                        if (!m.name.startsWith("dispatch")) continue
-                        val label = cls.simpleName + "." + m.name
-                        try {
-                            XposedBridge.hookMethod(m, object : XC_MethodHook() {
-                                override fun beforeHookedMethod(param: MethodHookParam) {
-                                    if (!Preferences.isClearOnReplyEnabled) return
-                                    try { onDispatch(label, param.args) } catch (_: Throwable) {}
-                                }
-                            })
-                            hooked++
-                        } catch (_: Throwable) {}
-                    }
-                }
-                Log.i(TAG, "ReplyClear: watching $hooked dispatch methods")
-            } catch (e: Throwable) {
-                Log.e(TAG, "ReplyClear: install failed", e)
+    /**
+     * Hooks the dispatch methods on MailboxSDKJNI only.
+     *
+     * v0.1.5 hooked every dispatch method on all ~240 per-feature Mailbox*JNI classes (1438 hooks)
+     * and that crashed Messenger 588.1.0.66.98 seconds after launch: those classes' native methods
+     * are bound lazily when their .so loads, and hooking them first left dispatchCqlOIJJO and friends
+     * unbound -> UnsatisfiedLinkError -> SIGABRT (his tombstones, 2026-11-30). MailboxSDKJNI is the
+     * proven-safe surface: DispatchProbe and the seen/typing hooks have hooked it since v0.1.4 with
+     * no issues. If the send call does not flow through MailboxSDKJNI, learning simply never locks
+     * (fail-closed) and no seen is ever let through.
+     */
+    fun install(lpparam: XC_LoadPackage.LoadPackageParam) {
+        try {
+            val cls = XposedHelpers.findClassIfExists("com.facebook.sdk.mca.MailboxSDKJNI", lpparam.classLoader)
+            if (cls == null) {
+                Log.e(TAG, "ReplyClear: MailboxSDKJNI not found; clear-on-reply disabled")
+                return
             }
-        }, "msghost-replyclear").apply { isDaemon = true }.start()
+            var hooked = 0
+            for (m in cls.declaredMethods) {
+                if (!m.name.startsWith("dispatch")) continue
+                val label = cls.simpleName + "." + m.name
+                try {
+                    XposedBridge.hookMethod(m, object : XC_MethodHook() {
+                        override fun beforeHookedMethod(param: MethodHookParam) {
+                            if (!Preferences.isClearOnReplyEnabled) return
+                            try { onDispatch(label, param.args) } catch (_: Throwable) {}
+                        }
+                    })
+                    hooked++
+                } catch (_: Throwable) {}
+            }
+            Log.i(TAG, "ReplyClear: watching $hooked dispatch methods on MailboxSDKJNI")
+        } catch (e: Throwable) {
+            Log.e(TAG, "ReplyClear: install failed", e)
+        }
     }
 }

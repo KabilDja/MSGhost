@@ -22,7 +22,7 @@ class GlyphView(context: Context, private val glyph: Glyph, var tint: Int, priva
         line.color = tint; line.strokeWidth = stroke
         fill.color = tint
         if (glyph == Glyph.CHEVRON && layoutDirection == LAYOUT_DIRECTION_RTL) c.scale(-1f, 1f, 12f, 12f)
-        draw(c)
+        drawGlyph(c)
         c.restore()
     }
 
@@ -32,7 +32,7 @@ class GlyphView(context: Context, private val glyph: Glyph, var tint: Int, priva
         c.drawPath(path, line)
     }
 
-    private fun draw(c: Canvas) {
+    private fun drawGlyph(c: Canvas) {
         when (glyph) {
             Glyph.EYE_OFF -> {
                 val p = Path(); p.moveTo(2f, 12f); p.quadTo(12f, 3f, 22f, 12f); p.quadTo(12f, 21f, 2f, 12f); c.drawPath(p, line)

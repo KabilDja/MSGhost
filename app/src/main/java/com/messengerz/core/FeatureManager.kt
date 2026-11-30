@@ -20,6 +20,6 @@ object FeatureManager {
         com.messengerz.features.AppearOfflineFeature.init(lpparam)
         MessageLoggerFeature.init(lpparam)
         DispatchProbe.init(lpparam)
-        ReplyClear.installAsync(lpparam)
+        ReplyClear.install(lpparam)
     }
 }
