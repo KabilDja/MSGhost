@@ -83,4 +83,30 @@ class UiPreviewTest {
     @Test fun unsentAfter() = render("6_unsent_after", chat({ t, r ->
         bubble(com.messengerz.core.UnsentStyle.format(t).removePrefix(com.messengerz.core.UnsentStyle.MARK.toString()), true, r)
     }, "AFTER (v0.1.5): dimmed text + small unsent line (mock of the in-app effect)"))
+
+    private fun metaBubble(text: String, label: String, rtl: Boolean, labelColor: Int, dimBody: Boolean): android.widget.TextView {
+        val sp = android.text.SpannableStringBuilder(text)
+        val start = sp.length
+        sp.append("\n").append(label)
+        sp.setSpan(android.text.style.RelativeSizeSpan(0.72f), start + 1, sp.length, 0)
+        sp.setSpan(android.text.style.ForegroundColorSpan(labelColor), start + 1, sp.length, 0)
+        if (dimBody) sp.setSpan(android.text.style.ForegroundColorSpan(Color.argb(170, 255, 255, 255)), 0, start, 0)
+        return bubble("", false, rtl).apply { this.text = sp }
+    }
+
+    private fun mock(title: String, make: (String, String, Boolean) -> android.widget.TextView): View = android.widget.LinearLayout(ctx).apply {
+        orientation = android.widget.LinearLayout.VERTICAL
+        setBackgroundColor(Color.BLACK)
+        val p = SettingsKit.dp(ctx, 16); setPadding(p, p, p, p)
+        addView(android.widget.TextView(ctx).apply { text = title; setTextColor(0xFF9A9DB8.toInt()); textSize = 12f })
+        addView(bubble("Are you coming tonight?", false, false))
+        addView(make("See you at eight, bring the keys", "deleted", false))
+        addView(bubble("ok", false, false))
+        addView(bubble("مرحبا، كيف حالك اليوم؟", false, true))
+        addView(make("هل وصلت الرسالة؟", "محذوفة", true))
+        addView(bubble("ت", false, true))
+    }
+
+    @Test fun mockA() = render("7_mock_A_televip_style", mock("A: TeleVIP-style - normal bubble, small 'deleted' tag in the meta line") { t, l, r -> metaBubble(t, l, r, 0xFFFF6B6B.toInt(), false) })
+    @Test fun mockB() = render("8_mock_B_dimmed", mock("B: dimmed text + small muted tag") { t, l, r -> metaBubble(t, l, r, 0xFF8B8DFF.toInt(), true) })
 }
