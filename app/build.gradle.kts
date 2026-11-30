@@ -8,7 +8,7 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.messengerz"
+        applicationId = "com.msghost"
         minSdk = 26
         targetSdk = 36
         // CI overrides versionCode via -PverCode (run-number based) so each build

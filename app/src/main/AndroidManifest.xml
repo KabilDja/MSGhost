@@ -19,11 +19,15 @@
 
         <meta-data
             android:name="xposeddescription"
-            android:value="Static Mod for Messenger" />
+            android:value="Privacy tools for Messenger - hide seen/typing, anonymous stories, unsent logger" />
 
         <meta-data
             android:name="xposedminversion"
             android:value="54" />
+
+        <meta-data
+            android:name="xposedscope"
+            android:resource="@array/xposed_scope" />
         <!-- XPOSED METADATA END -->
 
     </application>
