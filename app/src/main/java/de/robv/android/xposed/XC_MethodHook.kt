@@ -47,20 +47,6 @@ open class XC_MethodHook {
 
         fun hasThrowable(): Boolean = _throwable != null
 
-        fun getResult(): Any? = _result
-
-        fun setResult(result: Any?) {
-            this.result = result
-        }
-
-        fun getThrowable(): Throwable? = _throwable
-
-        fun setThrowable(throwable: Throwable) {
-            _throwable = throwable
-            _result = null
-            resultSet = false
-        }
-
         /** Installs the outcome of the original call between before and after. */
         internal fun setOutcome(result: Any?, error: Throwable?) {
             _result = result
