@@ -18,7 +18,7 @@ object MessengerVersion {
     private val IDS = mapOf(
         582 to Ids(seen = 88, typing = 96),
         587 to Ids(seen = 88, typing = 96),
-        // 588 to Ids(seen = ?, typing = ?),  // capture with the Debug Console
+        588 to Ids(seen = 92, typing = 100), // 588.1.0.66.98, captured with the Debug Console (dispatchVOOOOO n=6 id=92, dispatchVOOOZ n=5 id=100)
     )
 
     @Volatile private var resolved = false
