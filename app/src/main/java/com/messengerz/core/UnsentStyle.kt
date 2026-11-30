@@ -80,7 +80,9 @@ object UnsentStyle {
 
         val centerY = (bounds.top + bounds.bottom) / 2f
         val top = centerY - tagH / 2f
-        val left = if (rtl) l.getLineRight(line) - tagW else l.getLineLeft(line)
+        // The reserved line is invisible and widthless, so its line edge is unreliable (it put
+        // the tag off-screen for RTL in the preview render). Use the paragraph's own edges.
+        val left = if (rtl) l.width - tagW else l.getLineLeft(line)
 
         val bg = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = TAG_BG }
         canvas.drawRoundRect(RectF(left, top, left + tagW, top + tagH), tagH / 2f, tagH / 2f, bg)
