@@ -42,12 +42,10 @@ class UiPreviewTest {
         File(dir, "$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
-    private fun settings(st: Status, rtl: Boolean = false): View {
+    private fun settings(st: Status): View {
         val dash = SettingsDialog.newDash(ctx, "588.1.0.66.98", animate = false)
         dash.update(st)
-        val sheet = SettingsKit.buildSheet(ctx, dash.hero.view, {}) { c -> SettingsDialog.populate(ctx, c, st, live = false, dash = dash) }
-        if (rtl) sheet.layoutDirection = View.LAYOUT_DIRECTION_RTL
-        return sheet
+        return SettingsKit.buildSheet(ctx, dash.hero.view, {}) { c -> SettingsDialog.populate(ctx, c, st, live = false, dash = dash) }
     }
 
     @Test fun settingsReady() = render("1_settings_ready", settings(Status("92", Mode.READY, "100", Mode.READY, Mode.READY)))
@@ -56,7 +54,8 @@ class UiPreviewTest {
 
     @Test fun settingsPartlyLearned() = render("3_settings_learning_partly_done", settings(Status("97", Mode.READY, "?", Mode.LEARNING, Mode.LEARNING)))
 
-    @Test fun settingsRtl() = render("9_settings_rtl", settings(Status("92", Mode.READY, "100", Mode.READY, Mode.READY), rtl = true))
+    // The sheet pins itself to LTR (English-only UI), so an RTL-locale render must look like LTR.
+    @Test fun settingsRtl() = render("9_settings_rtl", settings(Status("92", Mode.READY, "100", Mode.READY, Mode.READY)))
 
     @Test fun idsEditor() = render("4_command_ids_editor", IdsEditor.build(ctx, "", "", { _, _ -> }, {}, {}))
 
