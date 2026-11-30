@@ -35,6 +35,10 @@ object NoSeenFeature {
                         val token = GhostChats.tokenOf(param.args)
                         if (cmdId == IdLearner.seenId) token?.let { GhostChats.remember(it) }
                         if (!Preferences.isNoSeenEnabled || !GhostChats.appliesToToken(token)) return
+                        if (cmdId == IdLearner.seenId && token != null && Preferences.isClearOnReplyEnabled && com.messengerz.core.ReplyClear.consume(token)) {
+                            Log.d(TAG, "Clear-on-reply: let one seen through for the thread you just replied in")
+                            return
+                        }
                         if (IdLearner.onSeenDispatch(cmdId, token != null)) {
                             Log.d(TAG, ">>> BLOCKED SEEN INDICATOR (ID: $cmdId, learning=${IdLearner.learningSeen}) <<< args=" + param.args.drop(1).joinToString { DispatchProbe.describe(it) })
                             param.result = null

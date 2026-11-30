@@ -39,6 +39,8 @@ object IdLearner {
     @Volatile var typingId: Int? = null; private set
     @Volatile var learningSeen = false; private set
     @Volatile var learningTyping = false; private set
+    @Volatile var manualSeenActive = false; private set
+    @Volatile var manualTypingActive = false; private set
     @Volatile private var lastRead = 0L
     @Volatile private var lastText = 0L
     private val seenCand = HashMap<Int, Int>()
@@ -66,6 +68,8 @@ object IdLearner {
         val exact = EXACT[vn]
         val major = vn.substringBefore('.').toIntOrNull()
         val builtinMajor = major?.let { MessengerVersion.byMajor(it) }
+        manualSeenActive = cfg.has("manual_seen") && !cfg.isNull("manual_seen")
+        manualTypingActive = cfg.has("manual_typing") && !cfg.isNull("manual_typing")
         fun pick(key: String, manual: String, ex: Int?, bm: Int?): Pair<Int?, Boolean> {
             val man = if (cfg.has(manual) && !cfg.isNull(manual)) cfg.optInt(manual) else null
             if (man != null) return man to false
@@ -112,9 +116,21 @@ object IdLearner {
     fun relearn() {
         ensure()
         val cfg = read()
-        cfg.remove("version")
+        cfg.remove("version"); cfg.put("send_key", "")
         try { file!!.writeText(cfg.toString(2)) } catch (_: Throwable) {}
     }
+
+    @Synchronized
+    fun cfgGet(key: String): String? { ensure(); return read().optString(key, "").ifEmpty { null } }
+
+    @Synchronized
+    fun cfgPut(key: String, value: String) {
+        ensure()
+        val cfg = read(); cfg.put(key, value)
+        try { file!!.writeText(cfg.toString(2)) } catch (e: Throwable) { Log.e(TAG, "IdLearner save failed", e) }
+    }
+
+    val messengerVersion: String? get() { ensure(); return version }
 
     // ---- signals -------------------------------------------------------------------------
 
@@ -171,9 +187,10 @@ object IdLearner {
             }
             XposedBridge.hookMethod(m, object : XC_MethodHook() {
                 override fun beforeHookedMethod(param: MethodHookParam) {
-                    if (!learningTyping) return
                     val v = param.thisObject as? android.widget.EditText ?: return
-                    if (v.isShown) lastText = System.currentTimeMillis()
+                    if (!v.isShown) return
+                    if (learningTyping) lastText = System.currentTimeMillis()
+                    ReplyClear.onComposer(v, v.text?.length ?: 0)
                 }
             })
         } catch (e: Throwable) {

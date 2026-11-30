@@ -29,6 +29,14 @@ object Preferences {
         prefs?.edit()?.putBoolean("pref_no_typing", enabled)?.apply()
     }
 
+    // --- CLEAR ON REPLY ---
+    val isClearOnReplyEnabled: Boolean
+        get() = prefs?.getBoolean("pref_clear_on_reply", true) ?: true
+
+    fun setClearOnReplyEnabled(enabled: Boolean) {
+        prefs?.edit()?.putBoolean("pref_clear_on_reply", enabled)?.apply()
+    }
+
     // --- STORY SEEN ---
     val isNoStorySeenEnabled: Boolean
         get() = prefs?.getBoolean("pref_no_story_seen", true) ?: true

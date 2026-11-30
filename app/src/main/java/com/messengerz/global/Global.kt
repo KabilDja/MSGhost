@@ -2,8 +2,8 @@ package com.messengerz.global
 
 object Global {
     val VERSION = "v" + com.messengerz.BuildConfig.VERSION_NAME
-    const val MESSENGER_Z_TITLE = "Messenger Z"
-    const val MESSENGER_Z_AUTHOR = "Created by Hyowon Bernabe"
+    const val MESSENGER_Z_TITLE = "MSGhost"
+    const val MESSENGER_Z_AUTHOR = "Based on Messenger Z by Hyowon Bernabe"
     const val MESSENGER_Z_GITHUB = "https://github.com/hyowonbernabe/Messenger-Z"
 
     const val NO_SEEN_FEATURE_TITLE = "Disable Seen Indicator"
@@ -11,6 +11,8 @@ object Global {
 
     const val NO_TYPING_FEATURE_TITLE = "Disable Typing Indicator"
     const val NO_TYPING_FEATURE_DESC = "Hide the typing animation while you write."
+    const val CLEAR_ON_REPLY_TITLE = "Clear Banner When You Reply"
+    const val CLEAR_ON_REPLY_DESC = "Sending a message clears that chat's unread banner. Only that chat, only right after you send."
     const val STORY_AUTOSWIPE_TITLE = "Stop Story Auto-Swipe"
     const val STORY_AUTOSWIPE_DESC = "Stay on each story until you tap to move on."
     const val STORY_DOWNLOAD_TITLE = "Story Download Button"

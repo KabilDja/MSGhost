@@ -21,13 +21,15 @@ import android.widget.TextView
  * resources, so it works inside the host app.
  */
 object SettingsKit {
-    const val COLOR_BG = 0xFF121316.toInt()
-    const val COLOR_CARD = 0xFF1E1F23.toInt()
-    const val COLOR_ACCENT = 0xFFFF3B30.toInt()
-    private const val COLOR_ACCENT_DIM = 0x55FF3B30
+    const val COLOR_BG = 0xFF0F1020.toInt()
+    const val COLOR_CARD = 0xFF1A1C30.toInt()
+    const val COLOR_ACCENT = 0xFF8B8DFF.toInt()
+    const val COLOR_OK = 0xFF4ADE80.toInt()
+    const val COLOR_WARN = 0xFFFBBF24.toInt()
+    private const val COLOR_ACCENT_DIM = 0x558B8DFF
     const val COLOR_TEXT_PRIMARY = 0xFFF2F3F5.toInt()
-    const val COLOR_TEXT_SECONDARY = 0xFF9EA3AB.toInt()
-    private const val COLOR_DIVIDER = 0xFF2B2D32.toInt()
+    const val COLOR_TEXT_SECONDARY = 0xFF9A9DB8.toInt()
+    private const val COLOR_DIVIDER = 0xFF2A2D48.toInt()
     private const val COLOR_SWITCH_OFF = 0xFFB8BCC4.toInt()
     private const val COLOR_TRACK_OFF = 0xFF3A3C42.toInt()
 
@@ -38,6 +40,16 @@ object SettingsKit {
     fun show(context: Context, title: String, subtitle: String, footer: List<Pair<String, (() -> Unit)?>>,
              build: (content: LinearLayout, dialog: AlertDialog) -> Unit) {
         val dialog = AlertDialog.Builder(context).create()
+        val root = buildSheet(context, title, subtitle, footer, { dialog.dismiss() }) { c -> build(c, dialog) }
+        val height = (context.resources.displayMetrics.heightPixels * 0.85).toInt()
+        dialog.setView(LinearLayout(context).apply { addView(root, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, height)) })
+        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        dialog.show()
+    }
+
+    /** The sheet as a plain View (also used to render previews without a window). */
+    fun buildSheet(context: Context, title: String, subtitle: String, footer: List<Pair<String, (() -> Unit)?>>,
+                   onDone: () -> Unit, build: (content: LinearLayout) -> Unit): LinearLayout {
         val root = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(context, 20), dp(context, 22), dp(context, 20), dp(context, 18))
@@ -56,13 +68,13 @@ object SettingsKit {
             setTextColor(COLOR_ACCENT)
             gravity = Gravity.CENTER
             setPadding(dp(context, 12), dp(context, 4), dp(context, 12), dp(context, 4))
-            background = GradientDrawable().apply { setColor(0x1FFF3B30); cornerRadius = dp(context, 50).toFloat() }
+            background = GradientDrawable().apply { setColor(0x228B8DFF); cornerRadius = dp(context, 50).toFloat() }
             layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT)
                 .apply { gravity = Gravity.CENTER_HORIZONTAL; setMargins(0, dp(context, 8), 0, dp(context, 6)) }
         })
 
         val content = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
-        build(content, dialog)
+        build(content)
         footer.forEachIndexed { i, (text, onClick) ->
             content.addView(TextView(context).apply {
                 this.text = text
@@ -83,19 +95,15 @@ object SettingsKit {
             text = "Done"
             textSize = 15f
             setTypeface(null, Typeface.BOLD)
-            setTextColor(Color.WHITE)
+            setTextColor(0xFF0F1020.toInt())
             gravity = Gravity.CENTER
             setPadding(0, dp(context, 14), 0, dp(context, 14))
             background = GradientDrawable().apply { setColor(COLOR_ACCENT); cornerRadius = dp(context, 50).toFloat() }
             layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
                 .apply { setMargins(0, dp(context, 12), 0, 0) }
-            setOnClickListener { dialog.dismiss() }
+            setOnClickListener { onDone() }
         })
-
-        val height = (context.resources.displayMetrics.heightPixels * 0.85).toInt()
-        dialog.setView(LinearLayout(context).apply { addView(root, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, height)) })
-        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-        dialog.show()
+        return root
     }
 
     /** Section label + rounded card; returns the card to add rows to. */
@@ -148,6 +156,56 @@ object SettingsKit {
             setOnClickListener { onClick() }
         })
         return descView
+    }
+
+    enum class Tone { OK, WARN, INFO }
+
+    private fun toneColor(t: Tone) = when (t) { Tone.OK -> COLOR_OK; Tone.WARN -> COLOR_WARN; Tone.INFO -> COLOR_ACCENT }
+
+    /** Tinted notice box, e.g. "learning" explanations. */
+    fun banner(context: Context, parent: LinearLayout, title: String, body: String, tone: Tone) {
+        val c = toneColor(tone)
+        parent.addView(LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(context, 16), dp(context, 12), dp(context, 16), dp(context, 12))
+            background = GradientDrawable().apply { setColor((c and 0x00FFFFFF) or 0x1F000000); setStroke(dp(context, 1), (c and 0x00FFFFFF) or 0x66000000); cornerRadius = dp(context, 16).toFloat() }
+            addView(TextView(context).apply { text = title; textSize = 14f; setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD)); setTextColor(c) })
+            addView(TextView(context).apply { text = body; textSize = 12.5f; setTextColor(COLOR_TEXT_PRIMARY); setPadding(0, dp(context, 3), 0, 0) })
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { setMargins(0, dp(context, 14), 0, 0) }
+        })
+    }
+
+    /** Label on the left, coloured status dot + text on the right. */
+    fun statusRow(context: Context, card: LinearLayout, label: String, value: String, tone: Tone) {
+        divider(context, card)
+        card.addView(LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(context, 16), dp(context, 13), dp(context, 16), dp(context, 13))
+            addView(TextView(context).apply {
+                text = label; textSize = 15f; setTextColor(COLOR_TEXT_PRIMARY)
+                setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL))
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            })
+            addView(View(context).apply {
+                background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(toneColor(tone)) }
+                layoutParams = LinearLayout.LayoutParams(dp(context, 8), dp(context, 8)).apply { setMargins(0, 0, dp(context, 8), 0) }
+            })
+            addView(TextView(context).apply { text = value; textSize = 13f; setTextColor(COLOR_TEXT_SECONDARY) })
+        })
+    }
+
+    /** Full-width text button used in editors. */
+    fun button(context: Context, label: String, primary: Boolean, onClick: () -> Unit): TextView = TextView(context).apply {
+        text = label
+        textSize = 14f
+        setTypeface(null, Typeface.BOLD)
+        setTextColor(if (primary) 0xFF0F1020.toInt() else COLOR_TEXT_PRIMARY)
+        gravity = Gravity.CENTER
+        setPadding(0, dp(context, 12), 0, dp(context, 12))
+        background = GradientDrawable().apply { if (primary) setColor(COLOR_ACCENT) else setColor(COLOR_CARD); cornerRadius = dp(context, 50).toFloat() }
+        layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { setMargins(0, dp(context, 8), 0, 0) }
+        setOnClickListener { onClick() }
     }
 
     fun confirm(context: Context, title: String, message: String, onYes: () -> Unit) {

@@ -25,12 +25,12 @@ import java.util.Locale
 /** Unsent / edited message log, grouped by sender. Tap an entry to copy it. */
 object MessageLogDialog {
 
-    private const val COLOR_BG = 0xFF121316.toInt()
-    private const val COLOR_ACCENT = 0xFFFF3B30.toInt()
+    private const val COLOR_BG = 0xFF0F1020.toInt()
+    private const val COLOR_ACCENT = 0xFF8B8DFF.toInt()
     private const val COLOR_TEXT_PRIMARY = 0xFFFFFFFF.toInt()
-    private const val COLOR_TEXT_SECONDARY = 0xFF9EA3AB.toInt()
+    private const val COLOR_TEXT_SECONDARY = 0xFF9A9DB8.toInt()
     private const val COLOR_DIVIDER = 0xFF3E4042.toInt()
-    private const val COLOR_CHIP = 0xFF1E1F23.toInt()
+    private const val COLOR_CHIP = 0xFF1A1C30.toInt()
 
     fun show(context: Context) {
         val dialog = AlertDialog.Builder(context).create()

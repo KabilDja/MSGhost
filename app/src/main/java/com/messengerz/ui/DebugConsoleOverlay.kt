@@ -38,7 +38,7 @@ import java.util.Locale
  */
 object DebugConsoleOverlay {
     private const val COLOR_BG = 0xCC161616.toInt() // ~80% opaque so the app shows through
-    private const val COLOR_ACCENT = 0xFFFF3B30.toInt()
+    private const val COLOR_ACCENT = 0xFF8B8DFF.toInt()
     private const val COLOR_TEXT = 0xFFE0E0E0.toInt()
     private const val COLOR_NOTE = 0xFF7CFFB2.toInt() // green for logger notes
     private const val COLOR_BTN = 0xFF3E4042.toInt()
