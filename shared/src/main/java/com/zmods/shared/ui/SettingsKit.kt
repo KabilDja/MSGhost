@@ -61,6 +61,8 @@ object SettingsKit {
     fun buildSheet(context: Context, header: View, onDone: () -> Unit, build: (content: LinearLayout) -> Unit): LinearLayout {
         val root = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
+            // English-only UI: force LTR even on RTL locales (approved: no RTL mirror).
+            layoutDirection = View.LAYOUT_DIRECTION_LTR
             setPaddingRelative(dp(context, 18), dp(context, 18), dp(context, 18), dp(context, 16))
             background = rounded(COLOR_BG, dp(context, 28).toFloat())
         }
