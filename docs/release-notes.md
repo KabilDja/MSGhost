@@ -36,28 +36,3 @@ at the top of the chat list.
 - Debug Console for maintainers.
 
 The unsent message log recognizes English Messenger only. Unsent photos and videos aren't logged.
-
-# Facebook Z
-
-Patched Facebook, same approach. It replaces the Facebook app and picks up your account from
-Messenger Z automatically.
-
-**Opening Facebook Z settings:** long-press the **facebook** logo at the top of the **Home** (feed) screen.
-If Facebook opens on Reels or another tab instead, the logo won't open the settings. Long-press the
-feed tab (the newspaper icon) and choose to make it your start screen, then tap it so the feed is
-your home screen again. After that, long-pressing the **facebook** logo opens the settings.
-
-### 📖 Stories
-- **Hide story views**: watch stories without appearing in the viewer list.
-- **Stop auto-swipe** (off by default): stay on each story until you tap.
-- **Story download**: a ⬇ button in the story viewer saves the story to Downloads/FacebookZ.
-- **Skip story ads**: ads between stories are skipped automatically.
-
-### 🚫 Ads
-- **Hide sponsored posts**: no ads in your feed.
-
-### 🔒 Privacy
-- **Appear offline** (beta, off by default): hide your "Active now". Restart Facebook after turning it on.
-
-### 🛠️ Tools
-- Restart Facebook, clear Facebook's cache.
