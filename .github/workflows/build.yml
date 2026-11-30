@@ -1,9 +1,9 @@
 name: Build Messenger Z + Facebook Z
 
 on:
-  schedule:
-    # ~biweekly: 1st and 15th of each month, 00:00 UTC
-    - cron: "0 0 1,15 * *"
+  # schedule disabled in this private copy
+  # schedule:
+  #   - cron: "0 0 1,15 * *"
   workflow_dispatch: {}
 
 permissions:
