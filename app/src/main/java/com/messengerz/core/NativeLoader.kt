@@ -14,7 +14,7 @@ import java.util.zip.ZipFile
 object NativeLoader {
     private const val TAG = "MessengerZ"
 
-    /** Set from IXposedHookZygoteInit.initZygote (path of the module APK). Null when embedded. */
+    /** Set from the module entry (path of the module APK). Null when embedded. */
     @Volatile
     var modulePath: String? = null
 

@@ -96,6 +96,17 @@ in a JVM test and uploads the PNGs — check those renders before shipping visua
 - **No Messenger reinstalls, no downgrades.** Module updates install over; Messenger
   itself is never touched. Android refuses module downgrades — uninstall the module app
   only (Messenger data and module settings survive).
+- **Modern libxposed format only (since v0.2.0).** The module declares itself through
+  `META-INF/xposed/` (`java_init.list`, `scope.list` = `com.facebook.orca`,
+  `module.prop` with `minApiVersion=101`, `targetApiVersion=102`, `staticScope=true`).
+  staticScope is what locks the manager's scope screen to Messenger and lets the daemon
+  refuse any other target. Feature code still calls the classic `de.robv.android.xposed`
+  API, but those classes are our own shims (`app/src/main/java/de/robv/`) translating
+  onto `XposedInterface.hook(...).intercept(...)`: before = run before `chain.proceed`,
+  `setResult` (even null) skips the original, after runs always. The entry is
+  `core/MessengerZ.kt : XposedModule` (`onPackageReady` ≈ legacy `handleLoadPackage`:
+  final classloader, before Application creation). Old frameworks (pre-API 101) are not
+  supported; Vector 2.1+ is the target.
 
 ---
 

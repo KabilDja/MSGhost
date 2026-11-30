@@ -62,7 +62,8 @@ dependencies {
 
     // Added
     implementation(project(":shared"))
-    compileOnly(files("../shared/libs/api-82.jar"))
+    // Modern Xposed API: hooks go through our de.robv shims onto libxposed (API 101+).
+    compileOnly(libs.libxposed.api)
     implementation(libs.dexkit) // finds obfuscated Messenger methods by string/signature at runtime
     runtimeOnly(libs.androidx.preference.ktx)
 }

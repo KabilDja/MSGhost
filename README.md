@@ -1,8 +1,16 @@
 <!-- DRAFT for Kabil's review before the public flip. Not final. -->
 
-# MSGhost
+<p align="center">
+  <img src="screenshots/icon.png" alt="MSGhost icon" width="128">
+</p>
 
-![Platform](https://img.shields.io/badge/Platform-Android-green) ![Framework](https://img.shields.io/badge/Framework-LSPosed-blueviolet) ![Language](https://img.shields.io/badge/Language-Kotlin-purple)
+<h1 align="center">MSGhost</h1>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Platform-Android-green" alt="Platform: Android">
+  <img src="https://img.shields.io/badge/Framework-LSPosed-blueviolet" alt="Framework: LSPosed">
+  <img src="https://img.shields.io/badge/Language-Kotlin-purple" alt="Language: Kotlin">
+</p>
 
 **MSGhost** is a privacy module for the official Messenger app (`com.facebook.orca`).
 It runs inside the live app through LSPosed: no repack, no re-signed Messenger, and you
@@ -11,7 +19,9 @@ typing indicators, watch stories anonymously, recover unsent messages) with a na
 dark settings UI built into Messenger.
 
 <p align="center">
-  <img src="screenshots/msghost-settings.png" alt="MSGhost settings" width="30%">
+  <img src="screenshots/msghost-settings-1.png" alt="MSGhost settings, part 1" width="30%">
+  <img src="screenshots/msghost-settings-2.png" alt="MSGhost settings, part 2" width="30%">
+  <img src="screenshots/msghost-settings-3.png" alt="MSGhost settings, part 3" width="30%">
 </p>
 
 ---
@@ -27,7 +37,7 @@ dark settings UI built into Messenger.
 *   **🌙 Appear Offline** — stop showing "Active now" while still seeing who else is active (off by default).
 *   **🔗 Remove Link Tracking** — links open without Facebook's redirect wrapper or `fbclid`/`utm_*` tags.
 *   **🎯 Per-chat ghost mode** — apply seen/typing/story hiding to everyone, everyone except chosen chats, or only chosen chats.
-*   **🗑️ Unsent Message Logger** — keep a copy of messages that were sent then removed.
+*   **🗑️ Unsent Message Logger** — keep a copy of messages that were sent then removed, shown with a small red "deleted" tag.
 *   **🧪 Spoof Version** — report a very high app version (handy when Meta blocks an old build).
 *   **🤖 Auto-learn** — detects Messenger's internal command ids by itself after a Messenger update, no module update needed. Fails closed: while it is learning, nothing new leaks.
 *   **🛠️ Debug Console** — an in-app overlay that shows Messenger's internal signals live.
@@ -38,20 +48,18 @@ dark settings UI built into Messenger.
 ## 📋 Requirements
 
 *   The **official Messenger** app, installed normally.
-*   **LSPosed** (or another Xposed framework) on a rooted device.
+*   An LSPosed framework with the modern Xposed API (**API 101+**, e.g. Vector 2.1 or newer) on a rooted device.
 *   Developed and tested against Messenger **588.1.0.66.98**. Newer versions usually work: MSGhost learns the changed ids itself, and manual override is built in.
 
 ---
 
 ## 📥 Installation
 
-1.  Download the latest **`MessengerZ-module.apk`** from [Releases](../../releases).
+1.  Download the latest **`MSGhost.apk`** from [Releases](../../releases).
 2.  Install it like any APK. Messenger stays installed and untouched.
-3.  Open **LSPosed → Modules**, enable **MSGhost**. Messenger is the recommended (and only) scope.
+3.  Open **LSPosed → Modules**, enable **MSGhost**, and scope it to **Messenger** — it is the only app listed.
 4.  Force-stop Messenger, or reboot.
 5.  Open Messenger and **long-press the large "Messenger" title** at the top-left to open MSGhost settings.
-
-> Test builds ship as pre-releases and are not device-verified. Each release lists the SHA-256 of the APK so you can check your download.
 
 ---
 
@@ -78,32 +86,11 @@ which routes operations through `dispatch…` methods like `dispatchVOOOOO(int c
 
 ---
 
-## 🛠️ Building from source
-
-```bash
-./gradlew :messenger:assembleRelease
-```
-
-**Prerequisites:** JDK 21 and the Android SDK. Releases are built and signed by GitHub
-Actions (`.github/workflows/module-apk.yml`).
-
----
-
-## 📦 Repo layout
-
-| Folder | What |
-|---|---|
-| `app/` | MSGhost module (Gradle project `:messenger`) |
-| `shared/` | Shared code: settings UI kit, restart/cache tools |
-| `docs/messenger/` | Maintenance guides and the hook-id log |
-
----
-
 ## 🤝 Credits
 
-*   **Creator:** [Hyowon Bernabe](https://github.com/hyowonbernabe)
-*   **Reference/Inspiration:** [MessengerPro by Mino260806](https://github.com/Mino260806/MessengerPro)
-*   **Tools:** [LSPatch (JingMatrix)](https://github.com/JingMatrix/LSPatch), [DexKit](https://github.com/LuckyPray/DexKit), [APKEditor](https://github.com/REAndroid/APKEditor), [uber-apk-signer](https://github.com/patrickfav/uber-apk-signer)
+*   [Messenger Z](https://github.com/hyowonbernabe/Messenger-Z) by Hyowon Bernabe — MSGhost is a rework of it
+*   [MessengerPro](https://github.com/Mino260806/MessengerPro) by Mino260806 — reference and inspiration
+*   Runs on [LSPosed](https://github.com/LSPosed/LSPosed), built with [DexKit](https://github.com/LuckyPray/DexKit)
 
 ---
 
@@ -112,15 +99,3 @@ Actions (`.github/workflows/module-apk.yml`).
 For educational and research purposes only. Not affiliated with, endorsed by, or connected
 to Meta Platforms, Inc. Using modifications with Messenger may violate Meta's terms of
 service. Use at your own risk.
-
----
-
-## Credits and license
-
-This project is a rework of **Messenger Z** by Hyowon Bernabe (<https://github.com/hyowonbernabe/Messenger-Z>).
-It keeps the upstream hook approach and parts of its code, and adds a standalone LSPosed module build,
-automatic detection of Messenger's internal ids, clear-on-reply, a new settings UI and other changes.
-
-At the time of this fork the upstream repository published no license file and no copyright headers,
-so there is no upstream license text to carry over. All rights in the upstream code stay with its author.
-If upstream adds a license, it applies to the upstream parts and will be added here.
