@@ -3,6 +3,7 @@ package com.messengerz.features
 import android.os.SystemClock
 import android.util.Log
 import com.messengerz.core.GhostChats
+import com.messengerz.core.NativeLoader
 import com.messengerz.core.Preferences
 import de.robv.android.xposed.XC_MethodHook
 import de.robv.android.xposed.XposedBridge
@@ -28,7 +29,7 @@ object NoStorySeenFeature {
     fun init(lpparam: XC_LoadPackage.LoadPackageParam) {
         try {
             val t0 = SystemClock.elapsedRealtime()
-            System.loadLibrary("dexkit")
+            NativeLoader.load("dexkit", lpparam.appInfo.let { java.io.File(it.dataDir, "cache") })
             // ponytail: full dex scan every launch; cache the found names per Messenger versionCode if startup cost matters
             val targets = DexKitBridge.create(lpparam.appInfo.sourceDir).use { bridge ->
                 val anchor = bridge.findMethod {

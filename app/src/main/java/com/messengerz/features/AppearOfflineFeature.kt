@@ -2,6 +2,7 @@ package com.messengerz.features
 
 import android.util.Log
 import com.messengerz.core.Preferences
+import com.messengerz.core.NativeLoader
 import de.robv.android.xposed.XC_MethodHook
 import de.robv.android.xposed.XposedBridge
 import de.robv.android.xposed.XposedHelpers
@@ -38,7 +39,7 @@ object AppearOfflineFeature {
             val iface = cls.interfaces.firstOrNull { i -> i.declaredMethods.any { it.name == "setForeground" } }
             val classes = mutableSetOf(cls.name)
             if (iface != null) {
-                System.loadLibrary("dexkit")
+                NativeLoader.load("dexkit", java.io.File(lpparam.appInfo.dataDir, "cache"))
                 DexKitBridge.create(lpparam.appInfo.sourceDir).use { bridge ->
                     bridge.findClass { matcher { addInterface(iface.name) } }.forEach { classes.add(it.name) }
                 }
