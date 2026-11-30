@@ -53,4 +53,34 @@ class UiPreviewTest {
     @Test fun settingsPartlyLearned() = render("3_settings_learning_partly_done", settings(Status("97", Mode.READY, "?", Mode.LEARNING, Mode.LEARNING)))
 
     @Test fun idsEditor() = render("4_command_ids_editor", IdsEditor.build(ctx, "", "", { _, _ -> }, {}, {}))
+
+    private fun bubble(text: String, dim: Boolean, rtl: Boolean): android.widget.TextView = android.widget.TextView(ctx).apply {
+        this.text = text; textSize = 16f
+        setTextColor(if (dim) android.graphics.Color.argb(com.messengerz.core.UnsentStyle.DIM_ALPHA, 255, 255, 255) else Color.WHITE)
+        val p = SettingsKit.dp(ctx, 14); setPadding(p, SettingsKit.dp(ctx, 10), p, SettingsKit.dp(ctx, 10))
+        background = android.graphics.drawable.GradientDrawable().apply { setColor(0xFF2B2B2B.toInt()); cornerRadius = SettingsKit.dp(ctx, 20).toFloat() }
+        layoutParams = android.widget.LinearLayout.LayoutParams(android.widget.LinearLayout.LayoutParams.WRAP_CONTENT, android.widget.LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+            gravity = if (rtl) android.view.Gravity.END else android.view.Gravity.START
+            setMargins(0, SettingsKit.dp(ctx, 4), 0, SettingsKit.dp(ctx, 4))
+        }
+    }
+
+    private fun chat(unsent: (String, Boolean) -> android.widget.TextView, title: String): View = android.widget.LinearLayout(ctx).apply {
+        orientation = android.widget.LinearLayout.VERTICAL
+        setBackgroundColor(Color.BLACK)
+        val p = SettingsKit.dp(ctx, 16); setPadding(p, p, p, p)
+        addView(android.widget.TextView(ctx).apply { text = title; setTextColor(0xFF9A9DB8.toInt()); textSize = 12f })
+        addView(bubble("Are you coming tonight?", false, false))
+        addView(unsent("See you at eight, bring the keys", false))
+        addView(bubble("ok", false, false))
+        addView(bubble("مرحبا، كيف حالك اليوم؟", false, true))
+        addView(unsent("هل وصلت الرسالة؟", true))
+        addView(bubble("ت", false, true))
+    }
+
+    @Test fun unsentBefore() = render("5_unsent_before", chat({ t, r -> bubble("\uD83D\uDDD1 $t", false, r) }, "BEFORE (v0.1.4): emoji inside bubble"))
+
+    @Test fun unsentAfter() = render("6_unsent_after", chat({ t, r ->
+        bubble(com.messengerz.core.UnsentStyle.format(t).removePrefix(com.messengerz.core.UnsentStyle.MARK.toString()), true, r)
+    }, "AFTER (v0.1.5): dimmed text + small unsent line (mock of the in-app effect)"))
 }

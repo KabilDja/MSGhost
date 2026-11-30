@@ -30,7 +30,6 @@ import java.util.concurrent.Executors
  */
 object MessageLoggerFeature {
     private const val TAG = "MessengerZ-Logger"
-    private const val INLINE_PREFIX = "🗑 "
     private const val KEEP_MS = 30L * 24 * 60 * 60 * 1000 // non-deleted texts kept 30 days
 
     // "Hyowon unsent a message", "You deleted a message", "Ana removed an attachment"
@@ -94,6 +93,7 @@ object MessageLoggerFeature {
                         }
                     }
                 })
+            com.messengerz.core.UnsentStyle.init()
             hookNotifications(lpparam)
             Log.d(TAG, "Message logger hooked")
         } catch (e: Throwable) {
@@ -133,11 +133,11 @@ object MessageLoggerFeature {
         if (placeholder != null && layout.name < 0) learn(rs, row, col, placeholder, known = layout)?.let { rsLayout[rs] = it }
         if (placeholder != null) {
             val original = synchronized(recent) { recent[id] } ?: db?.getContent(id) ?: return null
-            if (original.startsWith(INLINE_PREFIX)) return null
+            if (com.messengerz.core.UnsentStyle.isMarked(original)) return null
             io.execute {
                 if (db?.markAsDeleted(id) == true) Log.w(TAG, ">>> UNSENT by ${placeholder.groupValues[1]}: '$original' (id $id)")
             }
-            return if (Preferences.isLoggerInlineEnabled) INLINE_PREFIX + original else null
+            return if (Preferences.isLoggerInlineEnabled) com.messengerz.core.UnsentStyle.format(original) else null
         }
 
         if (value.isBlank()) return null // media-only rows have no text worth keeping
