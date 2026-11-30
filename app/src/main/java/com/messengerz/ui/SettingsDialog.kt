@@ -51,14 +51,7 @@ object SettingsDialog {
 
     fun subtitle(messengerVersion: String?) = "${Global.VERSION}  ·  Messenger ${messengerVersion ?: com.messengerz.BuildConfig.MESSENGER_VER}"
 
-    fun footer(context: Context?) = listOf<Pair<String, (() -> Unit)?>>(
-        Global.MESSENGER_Z_AUTHOR to null,
-        Global.MESSENGER_Z_GITHUB.removePrefix("https://") to {
-            try {
-                context?.startActivity(Intent(Intent.ACTION_VIEW, Global.MESSENGER_Z_GITHUB.toUri()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-            } catch (e: Exception) {}
-        },
-    )
+    fun footer(@Suppress("UNUSED_PARAMETER") context: Context?): List<Pair<String, (() -> Unit)?>> = emptyList()
 
     fun show(context: Context) {
         SettingsKit.show(context, Global.MESSENGER_Z_TITLE, subtitle(com.messengerz.core.MessengerVersion.versionName), footer(context)) { content, dialog ->

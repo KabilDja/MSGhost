@@ -3,8 +3,6 @@ package com.messengerz.global
 object Global {
     val VERSION = "v" + com.messengerz.BuildConfig.VERSION_NAME
     const val MESSENGER_Z_TITLE = "MSGhost"
-    const val MESSENGER_Z_AUTHOR = "Based on Messenger Z by Hyowon Bernabe"
-    const val MESSENGER_Z_GITHUB = "https://github.com/hyowonbernabe/Messenger-Z"
 
     const val NO_SEEN_FEATURE_TITLE = "Disable Seen Indicator"
     const val NO_SEEN_FEATURE_DESC = "Read messages without alerting the sender."

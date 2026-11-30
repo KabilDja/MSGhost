@@ -138,3 +138,15 @@ matching `features/*.kt`, and log it in `docs/messenger/hook-ids.md`.
 For educational and research purposes only. Not affiliated with, endorsed by, or connected
 to Meta Platforms, Inc. Modifying and re-signing the app may violate Meta's terms of
 service. Use at your own risk.
+
+---
+
+## Credits and license
+
+This project is a rework of **Messenger Z** by Hyowon Bernabe (<https://github.com/hyowonbernabe/Messenger-Z>).
+It keeps the upstream hook approach and parts of its code, and adds a standalone LSPosed module build,
+automatic detection of Messenger's internal ids, clear-on-reply, a new settings UI and other changes.
+
+At the time of this fork the upstream repository published no license file and no copyright headers,
+so there is no upstream license text to carry over. All rights in the upstream code stay with its author.
+If upstream adds a license, it applies to the upstream parts and will be added here.
