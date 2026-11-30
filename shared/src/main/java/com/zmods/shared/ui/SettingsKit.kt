@@ -196,7 +196,10 @@ object SettingsKit {
             val key = "$valueText|$stateText"
             val changed = last != null && last != key
             last = key
+            value.setSingleLine(true)
             value.text = valueText; state.text = stateText
+            // Long words ("Learned") shrink instead of wrapping in the narrow tile.
+            value.textSize = if (valueText.length <= 4) 24f else if (valueText.length <= 7) 18f else 14f
             val c = toneColor(tone)
             state.setTextColor(c)
             (dot.background as GradientDrawable).setColor(c)
