@@ -1,13 +1,13 @@
 ---
-description: Rebase Messenger Z and Facebook Z onto the newest Messenger / Facebook, verify them on the emulator, and publish one joint release
+description: Rebase Messenger Z onto the newest Messenger, verify it on the emulator, and publish a release
 ---
 
-Fully update Messenger Z and Facebook Z to the latest Messenger / Facebook and ship both in one release. Work autonomously; only stop to ask
+Fully update Messenger Z to the latest Messenger and ship it. Work autonomously; only stop to ask
 if a step below says so. Talk to the user in plain language (see global CLAUDE.md).
 
 Read `.claude/update.local.md` first (gitignored): it holds the friend chat URL, the chat title
 as shown on the emulator, and the AVD name. If it is missing, ask the user for those values and
-create it. Background: `docs/messenger/maintenance.md`, `docs/messenger/hook-ids.md`, `docs/facebook/maintenance.md`.
+create it. Background: `docs/messenger/maintenance.md`, `docs/messenger/hook-ids.md`.
 
 Paths used below: `ADB=$LOCALAPPDATA/Android/Sdk/platform-tools/adb.exe`,
 `EMU=$LOCALAPPDATA/Android/Sdk/emulator/emulator.exe`, JDK = `/c/Program Files/Android/Android Studio/jbr`
@@ -15,8 +15,8 @@ Paths used below: `ADB=$LOCALAPPDATA/Android/Sdk/platform-tools/adb.exe`,
 
 ## 1. Sync and check for a new version
 1. `git pull --ff-only` on `main`. Stop and tell the user if the tree is dirty or it can't fast-forward.
-2. `V=$(bash tools/fetch-messenger.sh version)`, `FV=$(bash tools/fetch-facebook.sh version)`. If
-   `gh release view v$V` exists, **is not a pre-release** and already has `FacebookZ-$FV.apk`, tell the
+2. `V=$(bash tools/fetch-messenger.sh version)`. If
+   `gh release view v$V` exists and **is not a pre-release**, tell the
    user it's already up to date and stop (unless they asked to force).
 
 ## 2. Build
@@ -24,14 +24,7 @@ Paths used below: `ADB=$LOCALAPPDATA/Android/Sdk/platform-tools/adb.exe`,
 2. `./gradlew :messenger:assembleDebug -PmsgrVer=$V` with JAVA_HOME = the JDK above.
 3. `PYTHON=python bash tools/build-ci.sh base/messenger-$V.apk app/build/outputs/apk/debug/messenger-debug.apk dist`
    (JDK `bin` on PATH). Output: `dist/*-lspatched.apk`.
-   `tools/lspatch/lspatch.jar` is LSPatch master rebuilt with Vector c4a701a (Android 17 crash fix; see maintenance.md §4.1). Used for both apps. Do not replace it with a stock build before an official release pins Vector >= c4a701a.
-4. Facebook: `bash tools/fetch-facebook.sh download base/facebook-$FV.apk`,
-   `./gradlew :facebook:assembleDebug -PfbVer=$FV`, then
-   `WORK=$PWD/tools/work-fb SIGBYPASS=1 PYTHON=python bash tools/build-ci.sh base/facebook-$FV.apk facebook/build/outputs/apk/debug/facebook-debug.apk dist-fb`.
-   `SIGBYPASS=1` is required (level 2 makes Facebook crash/hang at startup).
-
-Check the downloaded Facebook has `lib/arm64-v8a/` (`unzip -l base/facebook-$FV.apk | grep -c lib/arm64`). APKPure served a
-   32-bit-only 587 (installs nowhere modern); if so, keep the last arm64 Facebook and tell the user.
+   `tools/lspatch/lspatch.jar` is LSPatch master rebuilt with Vector c4a701a (Android 17 crash fix; see maintenance.md §4.1). Do not replace it with a stock build before an official release pins Vector >= c4a701a.
 
 ## 3. Boot the emulator and install
 0. If the AVD from `update.local.md` is missing (it has vanished before), recreate it:
@@ -57,21 +50,6 @@ Check the downloaded Facebook has `lib/arm64-v8a/` (`unzip -l base/facebook-$FV.
    emulator with a window for that), then continue.
 6. Dismiss prompts (notification permission → "Don't allow", nux screens → "Not now"/Back).
    Find buttons with `uiautomator dump /sdcard/ui.xml` + `cat`, never guess coordinates.
-
-## 3b. Facebook Z
-1. `adb install -r dist-fb/*-lspatched.apk`, grant notifications
-   (`adb shell pm grant com.facebook.katana android.permission.POST_NOTIFICATIONS`), launch with
-   `monkey -p com.facebook.katana`. It signs in by itself through Messenger's shared login.
-2. Startup log (`grep FacebookZ`) must show: `Story seen: hooked 1 sender(s)`, `Story progress hooked`,
-   `AppearOffline hooked`, `Feed ads: hooked N insert check(s) + M vend(s)` (N, M ≥ 1), `Hooks ready`.
-   A "not found" line means the anchor string moved — see `docs/facebook/maintenance.md` (hook map).
-3. Stories: open **only the user's own story** (find "<user name>'s story" in the tray with
-   `uiautomator`, scroll the tray with swipes, never tap other people's stories). Wait 20 s.
-   **Pass** = the story does not advance by itself if "Stop auto-swipe" is on (set it in the settings,
-   long-press the facebook logo), the ⬇ button saves a file to `/sdcard/Download/FacebookZ/`, and after
-   closing the log shows `BLOCKED STORY SEEN`.
-4. Feed: scroll ~30 times. **Pass** = `BLOCKED AD` lines in the log, posts keep loading (feed not stuck
-   on grey placeholders) and no ad buttons ("Learn more", "Shop now", "Install now") in `uiautomator` dumps.
 
 ## 4. Test No Seen (friend = the user's browser account via claude-in-chrome)
 (A second logged-in account lives in the saved-login Chromium at `C:\Users\hyoar\.mz-test-browser`, started
@@ -117,24 +95,23 @@ Also confirm the Message Logger line `CAPTURED: 'mz seen test …'` appeared in 
    and update the §3 table in `docs/messenger/maintenance.md`. Update the comments in the feature files.
 2. Shut the emulator down: `adb -s emulator-5554 emu kill`.
 
-## 7. Publish (only if both tests passed)
+## 7. Publish (only if the tests passed)
 1. Commit (conventional message, e.g. `fix: retarget hooks for Messenger $V`) and `git push`.
-2. `cp dist/*-lspatched.apk MessengerZ-$V.apk`, `cp dist-fb/*-lspatched.apk FacebookZ-$FV.apk`.
-   `MODVER` = `zVersion` in `gradle.properties` (one version for both apps).
-3. Notes file: one line "Messenger Z + Facebook Z $MODVER (Messenger $V, Facebook $FV),
-   verified on an emulator", then `docs/release-notes.md` (it lists **every** feature of both apps —
+2. `cp dist/*-lspatched.apk MessengerZ-$V.apk`.
+   `MODVER` = `zVersion` in `gradle.properties`.
+3. Notes file: one line "Messenger Z $MODVER (Messenger $V),
+   verified on an emulator", then `docs/release-notes.md` (it lists **every** feature —
    keep it current; mark anything new with "(new)"). No pre-release warning.
    Then append a **Verify your download** section (phone scanners falsely flag patched apps, e.g.
    `Android:Evo-gen [Trj]`; this is how users can check we're legit):
-   - SHA-256 of each APK: `sha256sum MessengerZ-$V.apk FacebookZ-$FV.apk` (one line each, in a code block).
-   - VirusTotal link for each: `https://www.virustotal.com/gui/file/<sha256>`. The link only works after the file
-     is uploaded, so first upload both APKs: if env `VT_API_KEY` is set, `curl -s -H "x-apikey: $VT_API_KEY" -F file=@<apk> https://www.virustotal.com/api/v3/files`
+   - SHA-256 of each APK: `sha256sum MessengerZ-$V.apk` (in a code block).
+   - VirusTotal link: `https://www.virustotal.com/gui/file/<sha256>`. The link only works after the file
+     is uploaded, so first upload the APK: if env `VT_API_KEY` is set, `curl -s -H "x-apikey: $VT_API_KEY" -F file=@<apk> https://www.virustotal.com/api/v3/files`
      (files over 32 MB need the URL from `GET /api/v3/files/upload_url`). If no key, don't invent links: skip
-     the VirusTotal lines and tell the user to upload the APKs at virustotal.com.
-4. If `v$V` exists (CI makes biweekly pre-releases): `gh release upload v$V MessengerZ-$V.apk FacebookZ-$FV.apk --clobber`,
+     the VirusTotal lines and tell the user to upload the APK at virustotal.com.
+4. If `v$V` exists (CI makes biweekly pre-releases): `gh release upload v$V MessengerZ-$V.apk --clobber`,
    `gh release edit v$V --notes-file <notes> --prerelease=false --latest`. Otherwise
-   `gh release create v$V MessengerZ-$V.apk FacebookZ-$FV.apk --latest --title "Messenger Z + Facebook Z $MODVER" --notes-file <notes>`.
-   Both APKs always go in the same release.
+   `gh release create v$V MessengerZ-$V.apk --latest --title "Messenger Z $MODVER" --notes-file <notes>`.
 5. Delete the local APK copies and tell the user the release link.
 
 If any test can't be made to pass, do **not** publish. Commit nothing that's unverified; report

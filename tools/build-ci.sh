@@ -32,7 +32,7 @@ for j in "$APKEDITOR" "$SIGNER" "$LSPATCH"; do
 done
 
 # Signature-level permissions every Meta app declares (Messenger, Facebook, Instagram...).
-# Stripping them lets the re-signed app install next to stock Meta apps (both Messenger Z and Facebook Z use this).
+# Stripping them lets the re-signed app install next to stock Meta apps.
 CONFLICTING_PERMS=(
     "com.facebook.permission.prod.FB_APP_COMMUNICATION"
     "com.facebook.receiver.permission.ACCESS"

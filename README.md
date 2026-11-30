@@ -45,9 +45,9 @@ indicators, watch stories anonymously, recover unsent messages) and **installs a
 > Pre-release builds are automated and unverified — a confirmed-working build is published
 > as the latest (non-pre-release) version.
 
-> **Antivirus warning?** Some phone scanners flag Messenger Z / Facebook Z with a generic
+> **Antivirus warning?** Some phone scanners flag Messenger Z with a generic
 > label like `Android:Evo-gen [Trj]`. This is a false positive: the app is the real
-> Messenger/Facebook, re-signed with our key and with a small loader added, and scanners
+> Messenger, re-signed with our key and with a small loader added, and scanners
 > guess "suspicious" on that pattern. The code is all in this repo, and releases are built
 > from it automatically. Each release's notes list the SHA-256 of every APK and a
 > VirusTotal link, so you can check your download.
@@ -114,24 +114,14 @@ matching `features/*.kt`, and log it in `docs/messenger/hook-ids.md`.
 
 ---
 
-## 📘 Also in this repo: Facebook Z
-
-**Facebook Z** applies the same approach to the Facebook app (`com.facebook.katana`): hide story
-views, stop story auto-swipe, story download, skip story ads, hide sponsored posts in the feed, and
-appear offline. Open its settings by long-pressing the **facebook** logo on the Home (feed) screen (if Facebook starts on another tab, long-press the feed tab and make it your start screen first). It ships in the **same
-release** as Messenger Z (separate `FacebookZ-*.apk` file), replaces the Facebook app, and signs in
-through Messenger Z automatically. Full feature list of both apps: [`docs/release-notes.md`](docs/release-notes.md);
-maintenance: [`docs/facebook/maintenance.md`](docs/facebook/maintenance.md).
-
-Repo layout:
+## 📦 Repo layout
 
 | Folder | What |
 |---|---|
 | `app/` | Messenger Z module (Gradle project `:messenger`) |
-| `facebook/` | Facebook Z module |
-| `shared/` | Code both use: settings UI kit, restart/cache tools |
-| `tools/` | Patch pipeline used for both apps |
-| `docs/messenger/`, `docs/facebook/` | Maintenance guides |
+| `shared/` | Shared code: settings UI kit, restart/cache tools |
+| `tools/` | Patch pipeline |
+| `docs/messenger/` | Maintenance guides |
 
 ---
 
