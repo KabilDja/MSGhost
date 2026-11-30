@@ -5,6 +5,8 @@ import com.messengerz.global.Global
 import de.robv.android.xposed.XposedBridge
 import de.robv.android.xposed.callbacks.XC_LoadPackage
 import io.github.libxposed.api.XposedModule
+import io.github.libxposed.api.XposedModuleInterface.ModuleLoadedParam
+import io.github.libxposed.api.XposedModuleInterface.PackageReadyParam
 
 /**
  * Modern libxposed entry (API 101+). Declared in META-INF/xposed/java_init.list; the scope is

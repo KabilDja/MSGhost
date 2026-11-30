@@ -14,7 +14,6 @@ class XC_LoadPackage {
         @JvmField
         var classLoader: ClassLoader = ClassLoader.getSystemClassLoader()
 
-        @JvmField
         lateinit var appInfo: ApplicationInfo
 
         @JvmField

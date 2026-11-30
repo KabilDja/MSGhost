@@ -24,34 +24,47 @@ open class XC_MethodHook {
         @JvmField
         var args: Array<Any?> = arrayOf()
 
-        private var result: Any? = null
-        private var throwable: Throwable? = null
+        private var _result: Any? = null
+        private var _throwable: Throwable? = null
 
-        /** True once setResult was called in before: the original call is skipped, even for null. */
+        /** True once result is assigned in before: the original call is skipped, even for null. */
         internal var resultSet = false
 
-        fun getResult(): Any? = result
+        /** Assigning replaces the result (and clears any error); in before it skips the original. */
+        var result: Any?
+            get() = _result
+            set(value) {
+                _result = value
+                _throwable = null
+                resultSet = true
+            }
+
+        var throwable: Throwable?
+            get() = _throwable
+            internal set(value) {
+                _throwable = value
+            }
+
+        fun hasThrowable(): Boolean = _throwable != null
+
+        fun getResult(): Any? = _result
 
         fun setResult(result: Any?) {
             this.result = result
-            this.throwable = null
-            this.resultSet = true
         }
 
-        fun hasThrowable(): Boolean = throwable != null
-
-        fun getThrowable(): Throwable? = throwable
+        fun getThrowable(): Throwable? = _throwable
 
         fun setThrowable(throwable: Throwable) {
-            this.throwable = throwable
-            this.result = null
-            this.resultSet = false
+            _throwable = throwable
+            _result = null
+            resultSet = false
         }
 
         /** Installs the outcome of the original call between before and after. */
         internal fun setOutcome(result: Any?, error: Throwable?) {
-            this.result = result
-            this.throwable = error
+            _result = result
+            _throwable = error
         }
 
         private val extras = HashMap<String, Any?>()

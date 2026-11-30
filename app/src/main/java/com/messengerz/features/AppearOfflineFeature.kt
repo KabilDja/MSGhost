@@ -30,7 +30,7 @@ object AppearOfflineFeature {
                     if (!Preferences.isAppearOfflineEnabled) return
                     if (param.args.getOrNull(0) == true) {
                         param.args[0] = false
-                        Log.d(TAG, ">>> BLOCKED foreground presence (appear offline) via ${param.thisObject.javaClass.simpleName} <<<")
+                        Log.d(TAG, ">>> BLOCKED foreground presence (appear offline) via ${param.thisObject?.javaClass?.simpleName} <<<")
                     }
                 }
             }

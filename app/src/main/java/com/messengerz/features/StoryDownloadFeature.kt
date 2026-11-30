@@ -46,7 +46,7 @@ object StoryDownloadFeature {
                 override fun afterHookedMethod(param: MethodHookParam) {
                     if (!Preferences.isStoryDownloadEnabled) return
                     val view = param.args[0] as? View ?: return
-                    addButton(view, param.thisObject, currentCard)
+                    param.thisObject?.let { addButton(view, it, currentCard) }
                 }
             })
             Log.d(TAG, "Story download hooked (getter ${currentCard.name})")

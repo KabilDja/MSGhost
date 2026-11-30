@@ -87,7 +87,7 @@ object MessageLoggerFeature {
                         if (v.isNotEmpty()) com.messengerz.core.IdLearner.noteRead()
                         if (!Preferences.isMessageLoggerEnabled) return
                         try {
-                            onRead(param.thisObject, param.args[0] as Int, param.args[1] as Int, v)?.let { param.result = it }
+                            onRead(param.thisObject ?: return, param.args[0] as Int, param.args[1] as Int, v)?.let { param.result = it }
                         } catch (e: Throwable) {
                             Log.e(TAG, "onRead failed", e)
                         }
@@ -232,8 +232,9 @@ object MessageLoggerFeature {
         XposedBridge.hookAllConstructors(cls, object : XC_MethodHook() {
             override fun afterHookedMethod(param: MethodHookParam) {
                 try {
-                    val text = notificationText(param.thisObject) ?: return
-                    val sender = notificationSender(param.thisObject)
+                    val obj = param.thisObject ?: return
+                    val text = notificationText(obj) ?: return
+                    val sender = notificationSender(obj)
                     synchronized(notifTexts) {
                         notifTexts.add(text)
                         if (notifTexts.size > 50) notifTexts.remove(notifTexts.first())
