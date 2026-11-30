@@ -16,7 +16,7 @@ jobs:
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
       - run: chmod +x ./gradlew
       - name: Build release module APK (unsigned)
-        run: ./gradlew :messenger:assembleRelease -PmsgrVer=587 --console=plain
+        run: ./gradlew :messenger:assembleRelease --console=plain
       - name: Sign with release key
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}

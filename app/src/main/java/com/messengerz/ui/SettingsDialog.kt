@@ -28,7 +28,7 @@ object SettingsDialog {
             },
         )
         SettingsKit.show(context, Global.MESSENGER_Z_TITLE,
-            "${Global.VERSION}  ·  Messenger ${com.messengerz.BuildConfig.MESSENGER_VER}", footer) { content, dialog ->
+            "${Global.VERSION}  ·  Messenger ${com.messengerz.core.MessengerVersion.versionName ?: com.messengerz.BuildConfig.MESSENGER_VER}", footer) { content, dialog ->
 
             section(context, content, "Ghost mode").apply {
                 switchRow(context, this, Global.NO_SEEN_FEATURE_TITLE, Global.NO_SEEN_FEATURE_DESC, Preferences.isNoSeenEnabled) { Preferences.setNoSeenEnabled(it) }
