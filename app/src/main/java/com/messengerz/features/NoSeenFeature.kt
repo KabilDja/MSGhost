@@ -2,6 +2,7 @@ package com.messengerz.features
 
 import android.util.Log
 import com.messengerz.core.GhostChats
+import com.messengerz.core.IdLearner
 import com.messengerz.core.MessengerVersion
 import com.messengerz.core.Preferences
 import de.robv.android.xposed.XC_MethodHook
@@ -17,7 +18,7 @@ object NoSeenFeature {
 
     fun init(lpparam: XC_LoadPackage.LoadPackageParam) {
         try {
-            val blockId = MessengerVersion.resolve(lpparam)?.seen ?: return
+            MessengerVersion.resolve(lpparam)
             val sdkClass = XposedHelpers.findClassIfExists("com.facebook.sdk.mca.MailboxSDKJNI", lpparam.classLoader)
 
             if (sdkClass == null) {
@@ -31,14 +32,12 @@ object NoSeenFeature {
                 XposedBridge.hookMethod(targetMethod, object : XC_MethodHook() {
                     override fun beforeHookedMethod(param: MethodHookParam) {
                         val cmdId = param.args.getOrNull(0) as? Int ?: return
-
-                        if (cmdId == blockId) {
-                            val token = GhostChats.tokenOf(param.args)
-                            token?.let { GhostChats.remember(it) }
-                            if (Preferences.isNoSeenEnabled && GhostChats.appliesToToken(token)) {
-                                Log.d(TAG, ">>> BLOCKED SEEN INDICATOR (ID: $blockId) <<< args=" + param.args.drop(1).joinToString { DispatchProbe.describe(it) })
-                                param.result = null
-                            }
+                        val token = GhostChats.tokenOf(param.args)
+                        if (cmdId == IdLearner.seenId) token?.let { GhostChats.remember(it) }
+                        if (!Preferences.isNoSeenEnabled || !GhostChats.appliesToToken(token)) return
+                        if (IdLearner.onSeenDispatch(cmdId, token != null)) {
+                            Log.d(TAG, ">>> BLOCKED SEEN INDICATOR (ID: $cmdId, learning=${IdLearner.learningSeen}) <<< args=" + param.args.drop(1).joinToString { DispatchProbe.describe(it) })
+                            param.result = null
                         }
                     }
                 })

@@ -78,3 +78,7 @@ When a new Messenger version ships:
 2. Debug Console → Clear → do the action → read the `id`.
 3. Add a row to the matching table above with version, versionCode, id, date.
 4. Update the constant in the feature file and the table in `maintenance.md` §3.
+
+## Automatic id learning (v0.1.5+)
+
+On a Messenger version with no saved ids, the module learns the seen/typing ids itself and writes them (with the version) to `msghost_ids.json` in Messenger's files dir. Seen candidate: thread-scoped `dispatchVOOOOO` within 3 s after chat message text is read. Typing candidate: `dispatchVOOOZ` within 3 s after the composer text changes. An id locks after 2 sightings and being the unique top candidate. Candidates are blocked while learning. Manual override: Settings > Command ids, or `manual_seen` / `manual_typing` in the file. Exactly confirmed builds (currently 588.1.0.66.98) skip learning.

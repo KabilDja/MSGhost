@@ -2,6 +2,7 @@ package com.messengerz.features
 
 import android.util.Log
 import com.messengerz.core.GhostChats
+import com.messengerz.core.IdLearner
 import com.messengerz.core.MessengerVersion
 import com.messengerz.core.Preferences
 import de.robv.android.xposed.XC_MethodHook
@@ -17,10 +18,11 @@ object NoTypingFeature {
 
     fun init(lpparam: XC_LoadPackage.LoadPackageParam) {
         try {
-            val typingId = MessengerVersion.resolve(lpparam)?.typing ?: return
+            MessengerVersion.resolve(lpparam)
+            IdLearner.hookComposer()
             val sdkClass = XposedHelpers.findClassIfExists("com.facebook.sdk.mca.MailboxSDKJNI", lpparam.classLoader)
             if (sdkClass != null) {
-                hookSdk(sdkClass, typingId)
+                hookSdk(sdkClass)
             } else {
                 Log.e(TAG, "MailboxSDKJNI not found for Typing Hook")
             }
@@ -30,20 +32,19 @@ object NoTypingFeature {
         }
     }
 
-    private fun hookSdk(clazz: Class<*>, typingId: Int) {
+    private fun hookSdk(clazz: Class<*>) {
         val method = clazz.declaredMethods.firstOrNull { it.name == "dispatchVOOOZ" } ?: return
 
         XposedBridge.hookMethod(method, object : XC_MethodHook() {
             override fun beforeHookedMethod(param: MethodHookParam) {
                 val cmdId = param.args.getOrNull(0) as? Int ?: return
 
-                if (cmdId == typingId) {
-                    val token = GhostChats.tokenOf(param.args)
-                    token?.let { GhostChats.remember(it) }
-                    if (Preferences.isNoTypingEnabled && GhostChats.appliesToToken(token)) {
-                        Log.d(TAG, ">>> BLOCKED TYPING INDICATOR (ID: $typingId) <<< args=" + param.args.drop(1).joinToString { DispatchProbe.describe(it) })
-                        param.result = null
-                    }
+                val token = GhostChats.tokenOf(param.args)
+                if (cmdId == IdLearner.typingId) token?.let { GhostChats.remember(it) }
+                if (!Preferences.isNoTypingEnabled || !GhostChats.appliesToToken(token)) return
+                if (IdLearner.onTypingDispatch(cmdId)) {
+                    Log.d(TAG, ">>> BLOCKED TYPING INDICATOR (ID: $cmdId, learning=${IdLearner.learningTyping}) <<< args=" + param.args.drop(1).joinToString { DispatchProbe.describe(it) })
+                    param.result = null
                 }
             }
         })

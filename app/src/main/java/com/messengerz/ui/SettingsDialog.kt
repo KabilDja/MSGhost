@@ -34,6 +34,26 @@ object SettingsDialog {
                 switchRow(context, this, Global.NO_SEEN_FEATURE_TITLE, Global.NO_SEEN_FEATURE_DESC, Preferences.isNoSeenEnabled) { Preferences.setNoSeenEnabled(it) }
                 switchRow(context, this, Global.NO_TYPING_FEATURE_TITLE, Global.NO_TYPING_FEATURE_DESC, Preferences.isNoTypingEnabled) { Preferences.setNoTypingEnabled(it) }
                 switchRow(context, this, Global.NO_STORY_SEEN_FEATURE_TITLE, Global.NO_STORY_SEEN_FEATURE_DESC, Preferences.isNoStorySeenEnabled) { Preferences.setNoStorySeenEnabled(it) }
+                lateinit var ids: TextView
+                ids = actionRow(context, this, "Command ids", com.messengerz.core.IdLearner.statusText) {
+                    val seenBox = android.widget.EditText(context).apply { hint = "Seen id (empty = auto)"; inputType = android.text.InputType.TYPE_CLASS_NUMBER; setText(com.messengerz.core.IdLearner.manualSeen()?.toString() ?: "") }
+                    val typBox = android.widget.EditText(context).apply { hint = "Typing id (empty = auto)"; inputType = android.text.InputType.TYPE_CLASS_NUMBER; setText(com.messengerz.core.IdLearner.manualTyping()?.toString() ?: "") }
+                    val box = android.widget.LinearLayout(context).apply { orientation = android.widget.LinearLayout.VERTICAL; setPadding(48, 16, 48, 0); addView(seenBox); addView(typBox) }
+                    android.app.AlertDialog.Builder(context)
+                        .setTitle("Command ids")
+                        .setMessage("Learned automatically after a Messenger update. Enter ids here to override. Restart Messenger to apply.")
+                        .setView(box)
+                        .setPositiveButton("Save") { _, _ ->
+                            com.messengerz.core.IdLearner.setManual(seenBox.text.toString().trim().toIntOrNull(), typBox.text.toString().trim().toIntOrNull())
+                            ids.text = "Saved. Restart Messenger to apply."
+                        }
+                        .setNeutralButton("Re-learn") { _, _ ->
+                            com.messengerz.core.IdLearner.relearn()
+                            ids.text = "Will re-learn on next launch."
+                        }
+                        .setNegativeButton("Cancel", null)
+                        .show()
+                }
                 lateinit var applies: TextView
                 applies = actionRow(context, this, "Applies to", GhostChats.mode.label) {
                     GhostChatsDialog.show(context) { applies.text = GhostChats.mode.label }
