@@ -70,9 +70,8 @@ logcat. This mode is for short capture sessions only — see §5 for why.
 ```
 
 Prerequisites: JDK 21, Android SDK. Releases are built and signed by GitHub Actions
-(`.github/workflows/module-apk.yml`, manual dispatch) with the release key held in
-Actions secrets; test builds ship as **pre-releases** with the APK's SHA-256 in the
-notes. UI changes are previewed by `ui-preview.yml`, which renders the settings sheet
+(`.github/workflows/module-apk.yml`, manual dispatch); test builds ship as
+**pre-releases** with the APK's SHA-256 in the notes. UI changes are previewed by `ui-preview.yml`, which renders the settings sheet
 in a JVM test and uploads the PNGs — check those renders before shipping visual changes.
 
 ---
