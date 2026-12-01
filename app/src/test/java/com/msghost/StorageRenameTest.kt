@@ -43,8 +43,7 @@ class StorageRenameTest {
         db.upsert("m1", "chat1", "sam", "s1", "hello", 123L)
         val path = ctx.getDatabasePath("MSGhost_Logs.db")
         assertTrue("MSGhost_Logs.db should exist", path.exists())
-        val items = db.recentDeleted(10)
-        assertTrue(items.isEmpty()) // not marked deleted yet, but readable = schema fine
+        assertEquals("hello", db.getContent("m1"))
         db.close()
     }
 }
