@@ -15,7 +15,7 @@ import android.util.Log
 object GhostChats {
     private const val TAG = "MSGhost-Ghost"
     private const val HEADER_SUFFIX = ", Thread details"
-    private const val PREFS = "MessengerZ_Prefs"
+    private const val PREFS = "MSGhost_Prefs"
     private const val KEY_CHATS = "ghost_chats"   // lines: token \t name \t lastSeenMs
     private const val KEY_LIST = "ghost_list"     // tokens picked by the user
     private const val KEY_MODE = "ghost_mode"

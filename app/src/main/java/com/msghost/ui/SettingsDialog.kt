@@ -144,7 +144,7 @@ object SettingsDialog {
             }
             actionRow(context, this, "Reset learned data", "Re-detect message layout and chats, then restart", Glyph.RESET) {
                 if (live) confirm(context, "Reset learned data?", "MSGhost will re-learn automatically. Your logs are kept.") {
-                    AppControl.resetLearnedData(context, "MessengerZ_Prefs") { it.startsWith("logger_layouts_") || it == "ghost_chats" }
+                    AppControl.resetLearnedData(context, "MSGhost_Prefs") { it.startsWith("logger_layouts_") || it == "ghost_chats" }
                     AppControl.restart(context)
                 }
             }

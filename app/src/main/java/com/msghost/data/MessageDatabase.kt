@@ -12,7 +12,7 @@ import android.util.Log
  *
  * v3 adds sender_name / deleted_at and an `edits` table; v2 rows are kept (migrated in place).
  */
-class MessageDatabase(context: Context) : SQLiteOpenHelper(context, "MessengerZ_Logs.db", null, 3) {
+class MessageDatabase(context: Context) : SQLiteOpenHelper(context, "MSGhost_Logs.db", null, 3) {
 
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL("CREATE TABLE IF NOT EXISTS messages (msg_id TEXT PRIMARY KEY, thread_id TEXT, sender_id TEXT, content TEXT, timestamp LONG, is_deleted INTEGER DEFAULT 0, sender_name TEXT, deleted_at LONG)")

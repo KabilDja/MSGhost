@@ -205,7 +205,7 @@ object MessageLoggerFeature {
 
     private fun loadLayouts(context: Context) {
         try {
-            val raw = context.getSharedPreferences("MessengerZ_Prefs", Context.MODE_PRIVATE).getString(prefsKey(), null) ?: return
+            val raw = context.getSharedPreferences("MSGhost_Prefs", Context.MODE_PRIVATE).getString(prefsKey(), null) ?: return
             synchronized(layouts) {
                 raw.split(';').filter { it.contains('=') }.forEach {
                     val (sig, l) = it.split('=', limit = 2)
@@ -220,7 +220,7 @@ object MessageLoggerFeature {
     private fun saveLayouts() {
         val ctx = AndroidAppHelper.currentApplication() ?: return
         val raw = synchronized(layouts) { layouts.entries.filter { it.value != null }.joinToString(";") { "${it.key}=${it.value!!.encode()}" } }
-        ctx.getSharedPreferences("MessengerZ_Prefs", Context.MODE_PRIVATE).edit().putString(prefsKey(), raw).apply()
+        ctx.getSharedPreferences("MSGhost_Prefs", Context.MODE_PRIVATE).edit().putString(prefsKey(), raw).apply()
     }
 
     /**

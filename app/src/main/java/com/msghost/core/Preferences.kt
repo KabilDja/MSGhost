@@ -4,7 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 
 object Preferences {
-    private const val PREF_NAME = "MessengerZ_Prefs"
+    private const val PREF_NAME = "MSGhost_Prefs"
     private var prefs: SharedPreferences? = null
 
     fun init(context: Context) {
