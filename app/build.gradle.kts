@@ -11,10 +11,10 @@ android {
         applicationId = "com.msghost"
         minSdk = 26
         targetSdk = 36
-        // CI overrides versionCode via -PverCode (run-number based) so each build
-        // outranks the last and Obtainium/Android can update over it. Local builds use the default.
+        // Releases are versioned by their git tag: CI passes -PverName/-PverCode derived
+        // from the tag (v1.2.3 -> 1.2.3 / 1002003). Local builds use the defaults below.
         versionCode = (project.findProperty("verCode") as String?)?.toIntOrNull() ?: (project.property("zVersionCode") as String).toInt()
-        versionName = project.property("zVersion") as String
+        versionName = (project.findProperty("verName") as String?) ?: project.property("zVersion") as String
 
         // Messenger base version this build is patched onto. CI passes -PmsgrVer=<version>;
         // local builds show "dev". Lets the in-app version line auto-track the base.

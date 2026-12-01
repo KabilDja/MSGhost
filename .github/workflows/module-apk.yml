@@ -2,6 +2,9 @@ name: Build LSPosed module APK
 
 on:
   workflow_dispatch: {}
+  push:
+    tags:
+      - 'v*'
 
 jobs:
   build:
@@ -15,8 +18,17 @@ jobs:
       - name: Accept Android SDK licenses
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
       - run: chmod +x ./gradlew
+      - name: Derive version from tag
+        if: github.ref_type == 'tag'
+        run: |
+          V="${GITHUB_REF_NAME#v}"
+          V="${V%-module}"
+          IFS=. read -r MA MI PA <<< "$V"
+          CODE=$(( MA * 1000000 + MI * 1000 + PA ))
+          echo "VER_ARGS=-PverName=$V -PverCode=$CODE" >> "$GITHUB_ENV"
+          echo "tag $GITHUB_REF_NAME -> versionName $V, versionCode $CODE"
       - name: Build release module APK (unsigned)
-        run: ./gradlew :messenger:assembleRelease --console=plain
+        run: ./gradlew :messenger:assembleRelease --console=plain $VER_ARGS
       - name: Sign with release key
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
