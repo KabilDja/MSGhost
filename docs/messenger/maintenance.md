@@ -71,7 +71,7 @@ logcat. This mode is for short capture sessions only — see §5 for why.
 
 Prerequisites: JDK 21, Android SDK. Releases are built and signed by GitHub Actions
 (`.github/workflows/module-apk.yml`): pushing a `vX.Y.Z` tag builds versionName X.Y.Z with
-versionCode X*1000000+Y*1000+Z, so the tag is the single source of truth for the version.
+versionCode X*100000+Y*1000+Z, so the tag is the single source of truth for the version.
 Manual dispatch builds a test build with the `gradle.properties` version; test builds ship as
 **pre-releases** with the APK's SHA-256 in the notes. UI changes are previewed by `ui-preview.yml`, which renders the settings sheet
 in a JVM test and uploads the PNGs — check those renders before shipping visual changes.

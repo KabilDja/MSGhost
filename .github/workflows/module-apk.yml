@@ -24,7 +24,7 @@ jobs:
           V="${GITHUB_REF_NAME#v}"
           V="${V%-module}"
           IFS=. read -r MA MI PA <<< "$V"
-          CODE=$(( MA * 1000000 + MI * 1000 + PA ))
+          CODE=$(( MA * 100000 + MI * 1000 + PA ))
           echo "VER_ARGS=-PverName=$V -PverCode=$CODE" >> "$GITHUB_ENV"
           echo "tag $GITHUB_REF_NAME -> versionName $V, versionCode $CODE"
       - name: Build release module APK (unsigned)

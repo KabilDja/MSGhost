@@ -12,7 +12,7 @@ android {
         minSdk = 26
         targetSdk = 36
         // Releases are versioned by their git tag: CI passes -PverName/-PverCode derived
-        // from the tag (v1.2.3 -> 1.2.3 / 1002003). Local builds use the defaults below.
+        // from the tag (v1.2.3 -> 1.2.3 / 1012003). Local builds use the defaults below.
         versionCode = (project.findProperty("verCode") as String?)?.toIntOrNull() ?: (project.property("zVersionCode") as String).toInt()
         versionName = (project.findProperty("verName") as String?) ?: project.property("zVersion") as String
 
