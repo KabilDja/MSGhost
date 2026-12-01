@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "com.messengerz"
+    namespace = "com.msghost"
     compileSdk = 36
 
     defaultConfig {

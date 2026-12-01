@@ -12,12 +12,12 @@ A **standalone LSPosed module** for the official Messenger app (`com.facebook.or
 It runs inside the live, unmodified Messenger app through LSPosed: Messenger is never
 repacked or re-signed, and uninstalling/updating the module never touches Messenger data.
 
-- Module code: `app/src/main/java/com/messengerz/`
-- Entry point: `core/MessengerZ.kt` (`IXposedHookLoadPackage`) → guards on the Messenger
-  package, then `ContextInjector`, `FeatureManager`, `MenuInjector`.
-- Module package id: `com.msghost` (Kotlin namespace stays `com.messengerz`).
-- LSPosed scope is declared (`xposedscope` = `com.facebook.orca`), so Messenger shows as
-  the recommended scope.
+- Module code: `app/src/main/java/com/msghost/`
+- Entry point: `core/MSGhost.kt` (`XposedModule`, modern libxposed API 101+) → guards on the
+  Messenger package, then `ContextInjector`, `FeatureManager`, `MenuInjector`.
+- Module package id and Kotlin namespace: `com.msghost`.
+- The scope is fixed to Messenger (`META-INF/xposed/scope.list` + `staticScope=true`), so the
+  manager lists Messenger only and the daemon refuses any other target.
 - UI is generated programmatically (no XML layouts) to avoid `Resources$NotFoundException`
   inside the host app. Settings open by **long-pressing the "Messenger" title**
   (`core/MenuInjector.kt`).
@@ -57,7 +57,7 @@ Exactly confirmed builds (see `EXACT` in `IdLearner.kt`) skip learning.
 4. Read the `id=` for the matching method, add a row to `hook-ids.md`, and if the id
    belongs in the confirmed set, add it to `EXACT` in `IdLearner.kt`.
 
-Headless alternative: `adb shell setprop log.tag.MessengerZ-Probe VERBOSE` before launch
+Headless alternative: `adb shell setprop log.tag.MSGhost-Probe VERBOSE` before launch
 makes DispatchProbe log every dispatch (all `Mailbox*JNI` classes, class-prefixed) to
 logcat. This mode is for short capture sessions only — see §5 for why.
 
@@ -104,7 +104,7 @@ in a JVM test and uploads the PNGs — check those renders before shipping visua
   API, but those classes are our own shims (`app/src/main/java/de/robv/`) translating
   onto `XposedInterface.hook(...).intercept(...)`: before = run before `chain.proceed`,
   `setResult` (even null) skips the original, after runs always. The entry is
-  `core/MessengerZ.kt : XposedModule` (`onPackageReady` ≈ legacy `handleLoadPackage`:
+  `core/MSGhost.kt : XposedModule` (`onPackageReady` ≈ legacy `handleLoadPackage`:
   final classloader, before Application creation). Old frameworks (pre-API 101) are not
   supported; Vector 2.1+ is the target.
 

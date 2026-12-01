@@ -3,7 +3,7 @@ plugins {
     alias(libs.plugins.kotlin.android)
 }
 
-// Code shared by Messenger Z and Facebook Z: settings UI kit and app tools.
+// Shared module: settings UI kit and app tools.
 android {
     namespace = "com.zmods.shared"
     compileSdk = 36

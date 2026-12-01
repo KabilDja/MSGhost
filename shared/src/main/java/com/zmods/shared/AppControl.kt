@@ -5,7 +5,7 @@ import android.content.Intent
 import android.os.Process
 import java.io.File
 
-/** Settings tools shared by Messenger Z and Facebook Z: restart the host app, clear its cache, reset learned data. */
+/** Shared settings tools: restart the host app, clear its cache, reset learned data. */
 object AppControl {
 
     /** Relaunch the host app from its launcher activity, then end the current process. */

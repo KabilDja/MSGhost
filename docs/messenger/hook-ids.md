@@ -53,7 +53,7 @@ verify a value on a new version.
   reliably predict the other.
 - Since ~v576 most MSYS traffic goes through ~240 per-feature `Mailbox*JNI` classes
   (`MailboxTypingIndicatorJNI`, `MailboxTamJNI`, ...). Seen/typing are still on
-  `MailboxSDKJNI`. The logcat probe (`setprop log.tag.MessengerZ-Probe VERBOSE`) hooks all of
+  `MailboxSDKJNI`. The logcat probe (`setprop log.tag.MSGhost-Probe VERBOSE`) hooks all of
   them and prefixes the class, e.g. `Tam.dispatchCqlOJO id=60`.
 - Working hypothesis to test as we log more: ids in the same "neighborhood" tend to shift
   by the same delta within a single version bump. If that holds, finding one id (e.g. seen)

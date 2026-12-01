@@ -19,7 +19,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "MessengerZ"
+rootProject.name = "MSGhost"
 include(":messenger")
 project(":messenger").projectDir = file("app") // TEMP until app/ can be renamed (VS Code holds a lock)
  include(":shared")
