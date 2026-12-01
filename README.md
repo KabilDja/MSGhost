@@ -1,5 +1,3 @@
-<!-- DRAFT for Kabil's review before the public flip. Not final. -->
-
 <p align="center">
   <img src="screenshots/icon.png" alt="MSGhost icon" width="128">
 </p>

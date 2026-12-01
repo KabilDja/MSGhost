@@ -17,7 +17,7 @@ verify a value on a new version.
 | v82 (legacy base) | — | 81 | yes | — | original |
 | 562.0.0.53.83 | 342412030 | 83 | yes | 2026-06-06 | found via Debug Console |
 | 576.0.0.47.92 | 345212743 | ? | **not captured** | 2026-09-01 | shipped with 83 (likely broken); another mod reports 84 for 576, unverified here |
-| 582.0.0.61.92 | 346415776 | 88 | yes | 2026-10-13 | **method changed** to `dispatchVOOOOO` (one more arg). Captured via logcat probe; friend saw "Sent", not "Seen" (E2EE chat) |
+| 582.0.0.61.92 | 346415776 | 88 | yes | 2026-10-13 | **method changed** to `dispatchVOOOOO` (one more arg). Captured via logcat probe; a second account saw "Sent", not "Seen" (E2EE chat) |
 | 587.0.0.54.96 | 347415355 | 88 | yes | 2026-11-16 | unchanged since v582; seen blocked, browser showed "Sent" (E2EE chat) |
 | 588.1.0.66.98 | ? | 92 | captured | 2026-11-30 | `dispatchVOOOOO` n=6 during read events (Debug Console); same method as 587; not yet confirmed that seen is blocked |
 
@@ -28,7 +28,7 @@ verify a value on a new version.
 | v82 (legacy base) | — | 88 | assumed | — | from original code |
 | 562.0.0.53.83 | 342412030 | 90 | pending | 2026-06-06 | captured as `dispatchVOOOZ id=90`; confirm typing is blocked |
 | 576.0.0.47.92 | 345212743 | ? | **not captured** | 2026-09-01 | shipped with 90 (likely broken); another mod reports 91 for 576, unverified here |
-| 582.0.0.61.92 | 346415776 | 96 | yes | 2026-10-13 | same method; friend saw no typing bubble while blocked (shown when unblocked) |
+| 582.0.0.61.92 | 346415776 | 96 | yes | 2026-10-13 | same method; a second account saw no typing bubble while blocked (shown when unblocked) |
 | 587.0.0.54.96 | 347415355 | 96 | yes | 2026-11-16 | unchanged since v582; no typing bubble while blocked |
 | 588.1.0.66.98 | ? | 100 | captured | 2026-11-30 | `dispatchVOOOZ` n=5 during typing events (Debug Console); not yet confirmed that typing is blocked |
 
@@ -38,7 +38,7 @@ verify a value on a new version.
 
 | Messenger version | handlers found | verified | date | notes |
 |---|---|---|---|---|
-| 582.0.0.61.92 | `KMI.C3m` (MSYS), `MSB.C3m` (GraphQL `MontageMarkSeenMutation`) | yes | 2026-10-13 | viewed the user's own story from the test account: not in the viewer list, ring stayed blue. Only `KMI` fired. |
+| 582.0.0.61.92 | `KMI.C3m` (MSYS), `MSB.C3m` (GraphQL `MontageMarkSeenMutation`) | yes | 2026-10-13 | viewed the maintainer's own story from a second test account: not in the viewer list, ring stayed blue. Only `KMI` fired. |
 
 ## Observations / pattern notes
 

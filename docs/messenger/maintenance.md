@@ -1,8 +1,8 @@
 # MSGhost — Maintenance Guide
 
 How MSGhost works internally and how to fix it when a new Messenger release breaks the
-hooks. If you forked this repo or you are future-me staring at a broken build six months
-from now, start here.
+hooks. If you forked this repo, or you are picking up a broken build months
+later, start here.
 
 ---
 
