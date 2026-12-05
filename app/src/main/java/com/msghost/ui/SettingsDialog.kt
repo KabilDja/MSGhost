@@ -9,8 +9,8 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.core.net.toUri
-import com.msghost.core.GhostChats
 import com.msghost.core.IdLearner
+import com.msghost.core.Watcher
 import com.msghost.core.Preferences
 import com.msghost.core.ReplyClear
 import com.msghost.global.Global
@@ -35,16 +35,17 @@ object SettingsDialog {
 
     fun currentStatus(): Status {
         IdLearner.ensure()
-        fun mode(manual: Boolean, learning: Boolean, id: Int?) = when {
+        fun mode(manual: Boolean, learning: Boolean, has: Boolean) = when {
             manual -> Mode.MANUAL
+            !has -> Mode.MISSING
             learning -> Mode.LEARNING
-            id == null -> Mode.MISSING
             else -> Mode.READY
         }
-        val reply = when (ReplyClear.statusText) { "learned" -> Mode.READY; "learning" -> Mode.LEARNING; else -> Mode.MISSING }
+        fun label(k: Watcher.Kind) = Watcher.activeLabel(k)
+        val reply = if (IdLearner.manualSendActive) Mode.MANUAL else when (ReplyClear.statusText) { "learned" -> Mode.READY; "learning" -> Mode.LEARNING; else -> Mode.MISSING }
         return Status(
-            IdLearner.seenId?.toString() ?: "?", mode(IdLearner.manualSeenActive, IdLearner.learningSeen, IdLearner.seenId),
-            IdLearner.typingId?.toString() ?: "?", mode(IdLearner.manualTypingActive, IdLearner.learningTyping, IdLearner.typingId),
+            label(Watcher.Kind.SEEN), mode(IdLearner.manualSeenActive, IdLearner.learningSeen, Watcher.hasActive(Watcher.Kind.SEEN)),
+            label(Watcher.Kind.TYPING), mode(IdLearner.manualTypingActive, IdLearner.learningTyping, Watcher.hasActive(Watcher.Kind.TYPING)),
             reply,
         )
     }
@@ -58,6 +59,9 @@ object SettingsDialog {
         else -> Triple("Ghost mode active", Tone.OK, false)
     }
 
+    /** Big text on a card: the same for seen, typing and reply. */
+    private fun cardText(m: Mode) = when (m) { Mode.READY -> "Learned"; Mode.MANUAL -> "Manual"; else -> "—" }
+
     private fun modeWord(m: Mode) = when (m) { Mode.READY -> "Ready"; Mode.LEARNING -> "Learning"; Mode.MANUAL -> "Manual"; Mode.MISSING -> "Not found" }
     private fun tone(m: Mode) = when (m) { Mode.READY -> Tone.OK; Mode.MANUAL -> Tone.INFO; Mode.LEARNING, Mode.MISSING -> Tone.WARN }
 
@@ -65,9 +69,9 @@ object SettingsDialog {
         fun update(st: Status) {
             val (t, tn, p) = heroStatus(st)
             hero.setStatus(t, tn, p)
-            seen.update(if (st.seenMode == Mode.MISSING || (st.seenMode == Mode.LEARNING && st.seen == "?")) "—" else st.seen, modeWord(st.seenMode), tone(st.seenMode), st.seenMode == Mode.LEARNING)
-            typing.update(if (st.typingMode == Mode.MISSING || (st.typingMode == Mode.LEARNING && st.typing == "?")) "—" else st.typing, modeWord(st.typingMode), tone(st.typingMode), st.typingMode == Mode.LEARNING)
-            reply.update(if (st.reply == Mode.READY) "Learned" else "—", modeWord(st.reply), tone(st.reply), st.reply == Mode.LEARNING)
+            seen.update(cardText(st.seenMode), modeWord(st.seenMode), tone(st.seenMode), st.seenMode == Mode.LEARNING)
+            typing.update(cardText(st.typingMode), modeWord(st.typingMode), tone(st.typingMode), st.typingMode == Mode.LEARNING)
+            reply.update(cardText(st.reply), modeWord(st.reply), tone(st.reply), st.reply == Mode.LEARNING)
         }
     }
 
@@ -110,10 +114,6 @@ object SettingsDialog {
             switchRow(context, this, Global.NO_TYPING_FEATURE_TITLE, Global.NO_TYPING_FEATURE_DESC, Preferences.isNoTypingEnabled, Glyph.TYPING) { if (live) Preferences.setNoTypingEnabled(it) }
             switchRow(context, this, Global.CLEAR_ON_REPLY_TITLE, Global.CLEAR_ON_REPLY_DESC, Preferences.isClearOnReplyEnabled, Glyph.REPLY) { if (live) Preferences.setClearOnReplyEnabled(it) }
             switchRow(context, this, Global.NO_STORY_SEEN_FEATURE_TITLE, Global.NO_STORY_SEEN_FEATURE_DESC, Preferences.isNoStorySeenEnabled, Glyph.STORY) { if (live) Preferences.setNoStorySeenEnabled(it) }
-            lateinit var applies: TextView
-            applies = actionRow(context, this, "Applies to", if (live) GhostChats.mode.label else "All chats", Glyph.USERS) {
-                if (live) GhostChatsDialog.show(context) { applies.text = GhostChats.mode.label }
-            }
             actionRow(context, this, "Command ids", "Found automatically. Override by hand.", Glyph.HASH) { if (live) IdsEditor.show(context) }
         }
 
@@ -144,7 +144,7 @@ object SettingsDialog {
             }
             actionRow(context, this, "Reset learned data", "Re-detect message layout and chats, then restart", Glyph.RESET) {
                 if (live) confirm(context, "Reset learned data?", "MSGhost will re-learn automatically. Your logs are kept.") {
-                    AppControl.resetLearnedData(context, "MSGhost_Prefs") { it.startsWith("logger_layouts_") || it == "ghost_chats" }
+                    AppControl.resetLearnedData(context, "MSGhost_Prefs") { it.startsWith("logger_layouts_") }
                     AppControl.restart(context)
                 }
             }

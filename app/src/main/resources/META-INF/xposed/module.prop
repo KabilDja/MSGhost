@@ -1,3 +1,4 @@
 minApiVersion=101
 targetApiVersion=102
 staticScope=true
+description=Ghost mode for Messenger: nobody sees when you read or type.

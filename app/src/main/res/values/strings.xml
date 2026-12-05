@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">MSGhost</string>
+    <string name="module_description">Ghost mode for Messenger: nobody sees when you read or type.</string>
 </resources>

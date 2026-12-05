@@ -3,6 +3,8 @@ name: Build LSPosed module APK
 on:
   workflow_dispatch: {}
   push:
+    branches:
+      - 'typing-discovery'
     tags:
       - 'v*'
 
@@ -11,6 +13,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -27,6 +31,16 @@ jobs:
           CODE=$(( MA * 100 + MI * 10 + PA ))
           echo "VER_ARGS=-PverName=$V -PverCode=$CODE" >> "$GITHUB_ENV"
           echo "tag $GITHUB_REF_NAME -> versionName $V, versionCode $CODE"
+      - name: Derive dev version from latest tag
+        if: github.ref_type != 'tag'
+        run: |
+          LAST=$(git tag --list 'v[0-9]*' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)
+          V="${LAST#v}"
+          IFS=. read -r MA MI PA <<< "$V"
+          PA=$(( PA + 1 ))
+          CODE=$(( MA * 100 + MI * 10 + PA ))
+          echo "VER_ARGS=-PverName=$MA.$MI.$PA-dev.${GITHUB_RUN_NUMBER} -PverCode=$CODE" >> "$GITHUB_ENV"
+          echo "branch build after $LAST -> $MA.$MI.$PA-dev.${GITHUB_RUN_NUMBER}, versionCode $CODE"
       - name: Build release module APK (unsigned)
         run: ./gradlew :messenger:assembleRelease --console=plain $VER_ARGS
       - name: Sign with release key

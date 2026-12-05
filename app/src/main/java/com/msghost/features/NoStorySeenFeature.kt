@@ -2,7 +2,6 @@ package com.msghost.features
 
 import android.os.SystemClock
 import android.util.Log
-import com.msghost.core.GhostChats
 import com.msghost.core.NativeLoader
 import com.msghost.core.Preferences
 import de.robv.android.xposed.XC_MethodHook
@@ -61,12 +60,7 @@ object NoStorySeenFeature {
                 XposedBridge.hookMethod(m, object : XC_MethodHook() {
                     override fun beforeHookedMethod(param: MethodHookParam) {
                         if (!Preferences.isNoStorySeenEnabled) return
-                        val owner = if (GhostChats.mode == GhostChats.Mode.EVERYONE) null else ownerName(param.args[0])
-                        if (!GhostChats.appliesToPerson(owner)) {
-                            Log.d(TAG, "Story seen allowed for '$owner' (ghost exception)")
-                            return
-                        }
-                        Log.d(TAG, ">>> BLOCKED STORY SEEN (${m.declaringClass.simpleName}.${m.name}) owner=$owner <<<")
+                        Log.d(TAG, ">>> BLOCKED STORY SEEN (${m.declaringClass.simpleName}.${m.name}) <<<")
                         param.result = null
                     }
                 })
@@ -77,14 +71,4 @@ object NoStorySeenFeature {
             Log.e(TAG, "Error initializing NoStorySeenFeature", e)
         }
     }
-
-    /** Story owner's display name: the MontageCard's MontageUser field, first readable String in it. */
-    private fun ownerName(card: Any?): String? = try {
-        val user = card?.javaClass?.declaredFields?.firstOrNull { it.type.simpleName == "MontageUser" }
-            ?.apply { isAccessible = true }?.get(card)
-        user?.javaClass?.declaredFields?.asSequence()
-            ?.filter { it.type == String::class.java }
-            ?.mapNotNull { f -> f.isAccessible = true; f.get(user) as String? }
-            ?.firstOrNull { s -> s.length in 2..80 && s.any(Char::isLetter) && !s.all { it.isDigit() } && !s.startsWith("http") }
-    } catch (e: Throwable) { null }
 }

@@ -20,6 +20,7 @@ verify a value on a new version.
 | 582.0.0.61.92 | 346415776 | 88 | yes | 2026-10-13 | **method changed** to `dispatchVOOOOO` (one more arg). Captured via logcat probe; a second account saw "Sent", not "Seen" (E2EE chat) |
 | 587.0.0.54.96 | 347415355 | 88 | yes | 2026-11-16 | unchanged since v582; seen blocked, browser showed "Sent" (E2EE chat) |
 | 588.1.0.66.98 | ? | 92 | captured | 2026-11-30 | `dispatchVOOOOO` n=6 during read events (Debug Console); same method as 587; not yet confirmed that seen is blocked |
+| 589.0.0.118.98 | ? | 92 | yes | 2026-12-05 | `dispatchVOOOOO`; seen blocked, confirmed from a second phone |
 
 ## No Typing — `MailboxSDKJNI.dispatchVOOOZ` (n=5)
 
@@ -31,6 +32,13 @@ verify a value on a new version.
 | 582.0.0.61.92 | 346415776 | 96 | yes | 2026-10-13 | same method; a second account saw no typing bubble while blocked (shown when unblocked) |
 | 587.0.0.54.96 | 347415355 | 96 | yes | 2026-11-16 | unchanged since v582; no typing bubble while blocked |
 | 588.1.0.66.98 | ? | 100 | captured | 2026-11-30 | `dispatchVOOOZ` n=5 during typing events (Debug Console); not yet confirmed that typing is blocked |
+| 589.0.0.118.98 | ? | 100 | yes | 2026-12-05 | `dispatchVOOOZ`; typing blocked, confirmed from a second phone |
+
+
+## Clear on reply: `MailboxSDKJNI.dispatchVOOOOOOO` (send)
+| Messenger version | command id | verified | date | notes |
+|---|---|---|---|---|
+| 589.0.0.118.98 | 82 | yes | 2026-12-05 | reply clears the unread banner for that chat |
 
 ---
 
@@ -77,8 +85,8 @@ When a new Messenger version ships:
 1. Build + install (see `maintenance.md` §3.1).
 2. Debug Console → Clear → do the action → read the `id`.
 3. Add a row to the matching table above with version, versionCode, id, date.
-4. Update the constant in the feature file and `EXACT` in `IdLearner.kt` if confirmed.
+4. Add a row to the tables above.
 
 ## Automatic id learning (v0.1.5+)
 
-On a Messenger version with no saved ids, the module learns the seen/typing ids itself and writes them (with the version) to `msghost_ids.json` in Messenger's files dir. Seen candidate: thread-scoped `dispatchVOOOOO` within 3 s after chat message text is read. Typing candidate: `dispatchVOOOZ` within 3 s after the composer text changes. An id locks after 2 sightings and being the unique top candidate. Candidates are blocked while learning. Manual override: Settings > Command ids, or `manual_seen` / `manual_typing` in the file. Exactly confirmed builds (currently 588.1.0.66.98) skip learning.
+The watcher (`core/Watcher.kt`) learns the seen, typing and reply ids itself and writes them, with the Messenger version, to `msghost_ids.json` in Messenger's files dir. Built-in ids are used until it has learned. Manual override: Settings > Command ids, or `manual_seen` / `manual_typing` / `manual_send` in the file.

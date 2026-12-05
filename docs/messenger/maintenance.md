@@ -15,7 +15,7 @@ repacked or re-signed, and uninstalling/updating the module never touches Messen
 - Module code: `app/src/main/java/com/msghost/`
 - Entry point: `core/MSGhost.kt` (`XposedModule`, modern libxposed API 101+) → guards on the
   Messenger package, then `ContextInjector`, `FeatureManager`, `MenuInjector`.
-- Module package id and Kotlin namespace: `com.msghost`.
+- Module package id: `io.github.kabildja.msghost`; Kotlin namespace: `com.msghost`.
 - The scope is fixed to Messenger (`META-INF/xposed/scope.list` + `staticScope=true`), so the
   manager lists Messenger only and the daemon refuses any other target.
 - UI is generated programmatically (no XML layouts) to avoid `Resources$NotFoundException`
@@ -37,15 +37,13 @@ usual way a feature breaks.
 
 The full per-version id log and pattern notes live in [`hook-ids.md`](hook-ids.md).
 
-### Auto-learn (v0.1.5+)
+### Watcher
 
-On a Messenger version with no confirmed ids, the module learns the seen/typing ids by
-itself (see `core/IdLearner.kt`): a thread-scoped `dispatchVOOOOO` shortly after message
-text is read is a seen candidate; a `dispatchVOOOZ` shortly after the composer text
-changes is a typing candidate. Two sightings as the unique top candidate locks the id;
-it is written to `msghost_ids.json` with the Messenger version. **Fail-closed:** while an
-id is unconfirmed, candidates stay blocked. Manual override: Settings → Command ids.
-Exactly confirmed builds (see `EXACT` in `IdLearner.kt`) skip learning.
+One watcher (`core/Watcher.kt`) follows every Mailbox door and MQTT topic and works out the
+seen, typing and reply signals by itself, using distinct moments (reading a thread, typing in
+the composer, sending). The learned ids are saved with the Messenger version in
+`msghost_ids.json`. Built-in ids are used until it has learned. Manual override: Settings →
+Command ids, where a number or a `/channel` wins over anything learned.
 
 ---
 
@@ -54,8 +52,7 @@ Exactly confirmed builds (see `EXACT` in `IdLearner.kt`) skip learning.
 1. Install the build, enable it in LSPosed (scope: Messenger), force-stop Messenger.
 2. Open Messenger → long-press the title → **Debug Console** → Clear.
 3. Perform the action (read a message / type / watch a story).
-4. Read the `id=` for the matching method, add a row to `hook-ids.md`, and if the id
-   belongs in the confirmed set, add it to `EXACT` in `IdLearner.kt`.
+4. Read the `id=` for the matching method and add a row to `hook-ids.md`.
 
 Headless alternative: `adb shell setprop log.tag.MSGhost-Probe VERBOSE` before launch
 makes DispatchProbe log every dispatch (all `Mailbox*JNI` classes, class-prefixed) to
@@ -82,17 +79,10 @@ in a JVM test and uploads the PNGs — check those renders before shipping visua
 
 ## 5. Hard-won lessons (read before touching hooks)
 
-- **Never mass-hook the per-feature `Mailbox*JNI` classes.** Since ~v576 Messenger
-  splits dispatch across ~240 such classes whose JNI bindings register lazily when each
-  native library loads. v0.1.5 hooked all 1438 dispatch methods across them at startup;
-  hooking before registration left native methods unbound, and the first real call
-  aborted the process (`UnsatisfiedLinkError` on `MailboxCatchUpJNI.dispatchCqlOIJJO`
-  → SIGABRT, seconds after launch, 2026-11-30). Hook **only `MailboxSDKJNI`** — the
-  surface DispatchProbe and the seen/typing hooks have used safely since v0.1.4.
-  DispatchProbe's all-classes logcat mode (§3) is the sole exception, for short
-  diagnostic sessions.
-- **Fail closed.** When a signal is uncertain, block/hold rather than leak. A privacy
-  feature that fails open is worse than one that pauses.
+- **Hook the per-feature classes only after their library loads.** `core/GhostHooks.kt` hooks
+  `SoLoader.loadLibrary` once; when a mailbox library has loaded, each JNI class is initialised and
+  its dispatches are hooked. `core/Watcher.kt` learns typing, seen and send the same way for every
+  Mailbox door and MQTT topic.
 - **Don't hook what you can correlate.** Clear-on-reply (`core/ReplyClear.kt`) never
   hooks a send path directly; it learns which dispatch correlates with the composer
   clearing and lets exactly one seen through for that thread.

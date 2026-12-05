@@ -34,10 +34,9 @@ dark settings UI built into Messenger.
 *   **⏸️ Stop Story Auto-Swipe** — stay on each story until you tap to move on.
 *   **🌙 Appear Offline** — stop showing "Active now" while still seeing who else is active (off by default).
 *   **🔗 Remove Link Tracking** — links open without Facebook's redirect wrapper or `fbclid`/`utm_*` tags.
-*   **🎯 Per-chat ghost mode** — apply seen/typing/story hiding to everyone, everyone except chosen chats, or only chosen chats.
 *   **🗑️ Unsent Message Logger** — keep a copy of messages that were sent then removed, shown with a small red "deleted" tag.
 *   **🧪 Spoof Version** — report a very high app version (handy when Meta blocks an old build).
-*   **🤖 Auto-learn** — detects Messenger's internal command ids by itself after a Messenger update, no module update needed. Fails closed: while it is learning, nothing new leaks.
+*   **🤖 Auto-learn** — a watcher works out Messenger's internal seen, typing and reply signals by itself, so most Messenger updates need no module update. Built-in ids are used until it has learned.
 *   **🛠️ Debug Console** — an in-app overlay that shows Messenger's internal signals live.
 *   **🎨 Native UI** — dark settings built into Messenger, opened by long-pressing the **Messenger** title.
 
@@ -47,17 +46,18 @@ dark settings UI built into Messenger.
 
 *   The **official Messenger** app, installed normally.
 *   An LSPosed framework with the modern Xposed API (**API 101+**, e.g. Vector 2.1 or newer) on a rooted device.
-*   Developed and tested against Messenger **588.1.0.66.98**. Newer versions usually work: MSGhost learns the changed ids itself, and manual override is built in.
+*   Tested on Messenger **589**. Newer versions usually work: MSGhost learns the changed ids itself, and a manual override is built in.
 
 ---
 
 ## 📥 Installation
 
-1.  Download the latest **`MSGhost.apk`** from [Releases](../../releases).
-2.  Install it like any APK. Messenger stays installed and untouched.
-3.  Open **LSPosed → Modules**, enable **MSGhost**, and scope it to **Messenger** — it is the only app listed.
-4.  Force-stop Messenger, or reboot.
-5.  Open Messenger and **long-press the large "Messenger" title** at the top-left to open MSGhost settings.
+1.  If you have an older MSGhost module installed, uninstall it first. The app id is now `io.github.kabildja.msghost`. Messenger and its data are not affected.
+2.  Download the latest **`MSGhost.apk`** from [Releases](../../releases).
+3.  Install it like any APK. Messenger stays installed and untouched.
+4.  Open **LSPosed → Modules**, enable **MSGhost**, and scope it to **Messenger** — it is the only app listed.
+5.  Force-stop Messenger, or reboot.
+6.  Open Messenger and **long-press the large "Messenger" title** at the top-left to open MSGhost settings.
 
 ---
 
@@ -65,10 +65,8 @@ dark settings UI built into Messenger.
 
 Meta reshuffles its internal command ids between versions. MSGhost handles this itself:
 
-*   On the first launch after an update it watches Messenger's signals and learns the new
-    seen/typing ids automatically (a "Learning" state shows in settings).
-*   If auto-learn can't pin an id down, the feature stays blocked rather than leaking,
-    and you can enter ids by hand under **Command ids** in settings.
+*   The watcher follows Messenger's internal signals and learns the new seen, typing and reply ids on its own. Settings shows whether each one is **Learned** or **Manual**.
+*   You can enter an id or a `/channel` by hand under **Command ids**. A manual value always wins.
 *   The **Debug Console** shows the live signal stream for troubleshooting.
 
 ---
@@ -78,7 +76,7 @@ Meta reshuffles its internal command ids between versions. MSGhost handles this 
 MSGhost hooks Messenger's native messaging bridge, `com.facebook.sdk.mca.MailboxSDKJNI`,
 which routes operations through `dispatch…` methods like `dispatchVOOOOO(int commandId, …)`.
 
-*   **No Seen / No Typing / Clear-on-reply** match a specific `(method, commandId)` and drop or hold the call.
+*   **No Seen / No Typing / Clear-on-reply** match a specific `(method, commandId)` or `/channel` and drop or hold the call.
 *   **No Story Seen** uses [DexKit](https://github.com/LuckyPray/DexKit) at startup to find Messenger's obfuscated "mark story read" handlers, so it survives updates without edits.
 *   The UI is built in pure Kotlin and attached by hooking `View.setContentDescription`.
 

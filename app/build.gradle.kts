@@ -8,7 +8,7 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.msghost"
+        applicationId = "io.github.kabildja.msghost"
         minSdk = 26
         targetSdk = 36
         // Releases are versioned by their git tag: CI passes -PverName/-PverCode derived

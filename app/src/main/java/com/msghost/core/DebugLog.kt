@@ -11,7 +11,7 @@ package com.msghost.core
 object DebugLog {
     data class Entry(val time: Long, val method: String, val cmdId: Int?, val argCount: Int)
 
-    private const val MAX = 1000
+    private const val MAX = 12000
     private val buffer = ArrayDeque<Entry>()
 
     @Volatile

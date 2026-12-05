@@ -84,7 +84,7 @@ object MessageLoggerFeature {
                 object : XC_MethodHook() {
                     override fun afterHookedMethod(param: MethodHookParam) {
                         val v = param.result as? String ?: return
-                        if (v.isNotEmpty()) com.msghost.core.IdLearner.noteRead()
+                        if (v.isNotEmpty()) com.msghost.core.Watcher.readSeen()
                         if (!Preferences.isMessageLoggerEnabled) return
                         try {
                             onRead(param.thisObject ?: return, param.args[0] as Int, param.args[1] as Int, v)?.let { param.result = it }

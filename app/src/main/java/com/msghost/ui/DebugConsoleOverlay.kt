@@ -23,6 +23,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import com.msghost.core.DebugLog
+import com.msghost.core.Watcher
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -87,7 +88,7 @@ object DebugConsoleOverlay {
         bar.gravity = Gravity.CENTER_VERTICAL
 
         val title = TextView(context)
-        title.text = "Z Debug Console (tap-through)"
+        title.text = "MSGhost console (tap-through)"
         title.setTextColor(COLOR_ACCENT)
         title.textSize = 12f
         title.setTypeface(null, Typeface.BOLD)
@@ -115,7 +116,7 @@ object DebugConsoleOverlay {
         tv.isFocusable = false
         tv.gravity = Gravity.BOTTOM
         tv.setPadding(0, dp(context, 6), 0, 0)
-        tv.text = "Reading signals…\nType in a chat to catch dispatchVOOOZ (typing); read a message for dispatchVOOOO (seen)."
+        tv.text = "Reading signals…\nWatching all doors and channels. Type for 10 seconds, then Copy."
         tv.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f)
         panel.addView(tv)
 
@@ -142,11 +143,19 @@ object DebugConsoleOverlay {
         val tv = logView ?: return
         val all = DebugLog.snapshot()
         val show = if (all.size > VISIBLE_LINES) all.subList(all.size - VISIBLE_LINES, all.size) else all
+        val sb = SpannableStringBuilder()
+        val head = Watcher.warningList().map { "! $it" } + Watcher.reportLines().take(2)
+        for ((i, h) in head.withIndex()) {
+            val start = sb.length
+            sb.append(h).append('\n')
+            val color = if (h.startsWith("!")) 0xFFFF8A80.toInt() else COLOR_ACCENT
+            sb.setSpan(ForegroundColorSpan(color), start, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
         if (show.isEmpty()) {
-            tv.text = "No signals captured yet."
+            sb.append("No signals captured yet.")
+            tv.text = sb
             return
         }
-        val sb = SpannableStringBuilder()
         for (e in show) appendEntry(sb, e)
         tv.text = sb
     }
@@ -183,6 +192,12 @@ object DebugConsoleOverlay {
     /** Full plain-text log (all entries) for the clipboard. */
     private fun fullText(): String {
         val sb = StringBuilder()
+        for (w in Watcher.warningList()) sb.append("! ").append(w).append('\n')
+        for (l in Watcher.reportLines()) sb.append(l).append('\n')
+        sb.append("libs: ").append(Watcher.libList().joinToString(", ")).append('\n')
+        sb.append("--- watcher events ---\n")
+        for (l in Watcher.eventLog()) sb.append(l).append('\n')
+        sb.append("--- live calls ---\n")
         for (e in DebugLog.snapshot()) {
             if (e.argCount == -1) {
                 sb.append("» ").append(e.method).append('\n')

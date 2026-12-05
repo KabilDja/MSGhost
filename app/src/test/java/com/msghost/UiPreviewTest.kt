@@ -57,7 +57,7 @@ class UiPreviewTest {
     // The sheet pins itself to LTR (English-only UI), so an RTL-locale render must look like LTR.
     @Test fun settingsRtl() = render("9_settings_rtl", settings(Status("92", Mode.READY, "100", Mode.READY, Mode.READY)))
 
-    @Test fun idsEditor() = render("4_command_ids_editor", IdsEditor.build(ctx, "", "", { _, _ -> }, {}, {}))
+    @Test fun idsEditor() = render("4_command_ids_editor", IdsEditor.build(ctx, "", "", "", { _, _, _ -> }, {}, {}))
 
     private fun bubble(text: String, dim: Boolean, rtl: Boolean): android.widget.TextView = android.widget.TextView(ctx).apply {
         this.text = text; textSize = 16f
