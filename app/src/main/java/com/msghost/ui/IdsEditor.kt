@@ -43,9 +43,9 @@ object IdsEditor {
             background = GradientDrawable().apply { setColor(SettingsKit.COLOR_CARD); cornerRadius = dp(context, 14).toFloat() }
             layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { setMargins(0, dp(context, 8), 0, 0) }
         }
-        val seenBox = field("Number or /channel", seen)
-        val typBox = field("Number or /channel", typing)
-        val sendBox = field("Number or /channel", send)
+        val seenBox = field("ID or /channel (empty = auto)", seen)
+        val typBox = field("ID or /channel (empty = auto)", typing)
+        val sendBox = field("ID or /channel (empty = auto)", send)
         return LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(context, 20), dp(context, 22), dp(context, 20), dp(context, 18))
