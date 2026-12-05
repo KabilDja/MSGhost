@@ -43,9 +43,9 @@ object IdsEditor {
             background = GradientDrawable().apply { setColor(SettingsKit.COLOR_CARD); cornerRadius = dp(context, 14).toFloat() }
             layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { setMargins(0, dp(context, 8), 0, 0) }
         }
-        val seenBox = field("Seen: ID or /channel (empty = auto)", seen)
-        val typBox = field("Typing: ID or /channel (empty = auto)", typing)
-        val sendBox = field("Reply: ID or /channel (empty = auto)", send)
+        val seenBox = field("Number or /channel", seen)
+        val typBox = field("Number or /channel", typing)
+        val sendBox = field("Number or /channel", send)
         return LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(context, 20), dp(context, 22), dp(context, 20), dp(context, 18))
@@ -55,7 +55,10 @@ object IdsEditor {
                 text = "Filled in automatically. Enter a value only to override it. Restart Messenger to apply."
                 textSize = 13f; setTextColor(SettingsKit.COLOR_TEXT_SECONDARY); setPadding(0, dp(context, 6), 0, dp(context, 6))
             })
-            addView(seenBox); addView(typBox); addView(sendBox)
+            fun label(t: String) = TextView(context).apply { text = t; textSize = 14f; setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL)); setTextColor(SettingsKit.COLOR_TEXT_PRIMARY); setPadding(dp(context, 4), dp(context, 10), 0, 0) }
+            addView(label("Seen")); addView(seenBox)
+            addView(label("Typing")); addView(typBox)
+            addView(label("Reply")); addView(sendBox)
             addView(SettingsKit.button(context, "Save", true) {
                 fun v(b: EditText): String? = b.text.toString().trim().ifEmpty { null }
                 fun ok(x: String?) = x == null || x.toIntOrNull() != null || (x.startsWith("/") && x.length in 2..40 && x.none { it == ' ' })
