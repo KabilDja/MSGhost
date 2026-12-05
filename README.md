@@ -52,12 +52,11 @@ dark settings UI built into Messenger.
 
 ## 📥 Installation
 
-1.  If you have an older MSGhost module installed, uninstall it first. The app id is now `io.github.kabildja.msghost`. Messenger and its data are not affected.
-2.  Download the latest **`MSGhost.apk`** from [Releases](../../releases).
-3.  Install it like any APK. Messenger stays installed and untouched.
-4.  Open **LSPosed → Modules**, enable **MSGhost**, and scope it to **Messenger** — it is the only app listed.
-5.  Force-stop Messenger, or reboot.
-6.  Open Messenger and **long-press the large "Messenger" title** at the top-left to open MSGhost settings.
+1.  Download the latest **`MSGhost.apk`** from [Releases](../../releases).
+2.  Install it like any APK. Messenger stays installed and untouched.
+3.  Open **LSPosed → Modules**, enable **MSGhost**, and scope it to **Messenger** — it is the only app listed.
+4.  Force-stop Messenger, or reboot.
+5.  Open Messenger and **long-press the large "Messenger" title** at the top-left to open MSGhost settings.
 
 ---
 
