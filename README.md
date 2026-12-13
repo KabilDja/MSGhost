@@ -13,7 +13,7 @@
 **MSGhost** is a privacy module for the official Messenger app (`com.facebook.orca`).
 It runs inside the live app through LSPosed: no repack, no re-signed Messenger, and you
 never uninstall Messenger or lose your chats. It adds privacy features (hide the seen and
-typing indicators, watch stories anonymously, recover unsent messages) with a native
+typing indicators, watch stories anonymously, keep unsent messages) with a native
 dark settings UI built into Messenger.
 
 <p align="center">
@@ -34,7 +34,7 @@ dark settings UI built into Messenger.
 *   **⏸️ Stop Story Auto-Swipe** — stay on each story until you tap to move on.
 *   **🌙 Appear Offline** — stop showing "Active now" while still seeing who else is active (off by default).
 *   **🔗 Remove Link Tracking** — links open without Facebook's redirect wrapper or `fbclid`/`utm_*` tags.
-*   **🗑️ Unsent Message Logger** — keep a copy of messages that were sent then removed, shown with a small red "deleted" tag.
+*   **🗑️ Keep Unsent Message** — Prevent unsent messages from being deleted in your side, a message will appear below unsent messages to keep track of them.
 *   **🧪 Spoof Version** — report a very high app version (handy when Meta blocks an old build).
 *   **🤖 Auto-learn** — a watcher works out Messenger's internal seen, typing and reply signals by itself, so most Messenger updates need no module update. Built-in ids are used until it has learned.
 *   **🛠️ Debug Console** — an in-app overlay that shows Messenger's internal signals live.
@@ -46,7 +46,7 @@ dark settings UI built into Messenger.
 
 *   The **official Messenger** app, installed normally.
 *   An LSPosed framework with the modern Xposed API (**API 101+**, e.g. Vector 2.1 or newer) on a rooted device.
-*   Tested on Messenger **589**. Newer versions usually work: MSGhost learns the changed ids itself, and a manual override is built in.
+*   Tested on Messenger **589 and 590**. Other versions usually work: MSGhost learns the changed ids itself, and a manual override is built in.
 
 ---
 
